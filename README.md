@@ -19,6 +19,22 @@ the public arithmetic of two real Latvian parliamentary elections.
 **no RFC 3161 timestamp token and that is a decision rather than an omission** — `SIGNING.md` says
 what it costs, and the independent archives this tree is deposited in are what date it.
 
+### How to cite it
+
+**Concept DOI — use this one** — [`10.5281/zenodo.25071989`](https://doi.org/10.5281/zenodo.25071989),
+which always resolves to the newest version. **This release** is
+[`10.5281/zenodo.25071990`](https://doi.org/10.5281/zenodo.25071990), deposited 2026-12-10.
+
+> Laganovskis, K. (2026). *godigi.vote 1.2.0 — an ElectionGuard 1.91 verifier, the specification
+> nobody else wrote, and a conformance vector set.* SIA LK Solutions.
+> https://doi.org/10.5281/zenodo.25071989
+
+**The deposit is a dated third-party copy and not a signature.** Zenodo archives the source tarball,
+which has no `.git` in it and therefore carries no signature — **verification runs through
+`git verify-tag` against this repository**, and the byte-stable third-party reference is the Software
+Heritage content address **`swh:1:snp:f9f44a3aeb75e437d91ecd681f972a40655684a3`**. Three different
+things: the signature says *who*, the archives say *when*, the DOI says *how to cite*.
+
 **And what the signature does NOT say:** that the code is correct, that any claim in these documents
 is true, or that anybody has reviewed it. **It says these bytes are the bytes that were published.**
 

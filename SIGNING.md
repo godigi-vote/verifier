@@ -40,10 +40,13 @@ provenance nobody can account for later."*
 ## What it signs, and what each signature is worth
 
 - **the release tag of each published repository** — a signature says **who**;
-- **an RFC 3161 token over each tag**, in `publication/tokens/` — a timestamp says **when**, because
-  git's own timestamps are self-asserted and forgeable. **A QUALIFIED timestamp (eIDAS Art. 41(2))
-  carries *"the presumption of the accuracy of the date and the time it indicates"*;** an ordinary
-  one does not;
+- **the date comes from third parties, not from a token.** There is **no RFC 3161 token**, by
+  decision of 2026-12-10: a token proves the author held the bytes, while what matters is when the
+  work became **available to the public**. That is attested by **Software Heritage**
+  (`swh:1:snp:f9f44a3aeb75e437d91ecd681f972a40655684a3`), an **`archive.org`** snapshot, and a
+  **Zenodo** deposit ([`10.5281/zenodo.25071990`](https://doi.org/10.5281/zenodo.25071990)) — three
+  parties with no relationship to the author. **What is given up is the eIDAS Art. 41(2) presumption
+  of accuracy**, which bites only against an allegation that the history was fabricated;
 - **the page manifest** on `godigi.vote`, so a reader can check *what* was published independently
   of *who* served it.
 

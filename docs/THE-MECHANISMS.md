@@ -178,9 +178,17 @@ it shares no code"* with either.
 
 ## 5. What this document is worth, and the one attribution it could not verify
 
-**It closes `PATENT-LOOK.md` §12.2's third gap and neither of the other two.** A provable date comes
-from the signed tag and its qualified timestamp; findability comes from where the work is published
-and archived. **Specificity is this file.**
+**It closes `PATENT-LOOK.md` §12.2's third gap, and as of 2026-12-10 the other two are closed too.**
+§12.2 wanted three things of a publication: a provable date, findability, and specificity.
+
+| gap | what closes it |
+|---|---|
+| **a provable date** | **Software Heritage**, content address `swh:1:snp:f9f44a3aeb75e437d91ecd681f972a40655684a3`, visit complete 2026-12-10 21:21 UTC; an `archive.org` snapshot the same minute; and a **Zenodo deposit**, [`10.5281/zenodo.25071990`](https://doi.org/10.5281/zenodo.25071990). **Three parties with no relationship to the author.** There is deliberately **no RFC 3161 token** — `SIGNING.md` says why |
+| **findability** | published at `github.com/godigi-vote/verifier`, which Software Heritage crawls, and **citable by DOI**: the concept DOI [`10.5281/zenodo.25071989`](https://doi.org/10.5281/zenodo.25071989) resolves to the newest version |
+| **specificity** | **this file** |
+
+**So the enumeration below is no longer only readable — it is datable and citable**, which is the
+difference between a disclosure and a disclosure somebody can put in front of an examiner.
 
 **And one honest gap in the sourcing:** the **400,000 to 1** ratio is quoted from
 [`../mirror/README.md`](../mirror/README.md), which attributes it to a decision this document's own
