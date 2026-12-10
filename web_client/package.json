@@ -1,0 +1,7 @@
+{
+  "name": "evote-web-client",
+  "private": true,
+  "type": "module",
+  "description": "The web voting client's cryptographic core. No dependencies, on purpose: tools/isolation.py asserts the same of every Java component, and a ballot-forming client is the last place to take one.",
+  "dependencies": {}
+}

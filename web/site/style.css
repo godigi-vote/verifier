@@ -1,0 +1,175 @@
+/* No web fonts, no imports, no external anything: the page states that it makes
+   no third-party requests, and a stylesheet that fetched a font would make that
+   false. System fonts only. */
+
+:root {
+  --ink: #14181d;
+  --ink-soft: #4a545f;
+  --bg: #fbfaf8;
+  --panel: #ffffff;
+  --rule: #d9d6d0;
+  --accent: #1f5c7a;
+  --accent-soft: #e8f0f4;
+  --warn: #7a3b1f;
+  --measure: 38rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e6e3dd;
+    --ink-soft: #a7afb8;
+    --bg: #15181b;
+    --panel: #1c2024;
+    --rule: #333a40;
+    --accent: #7fc4e8;
+    --accent-soft: #1d2b33;
+    --warn: #e0a579;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 0 1rem 4rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+header, main, footer { max-width: 54rem; margin: 0 auto; }
+
+header { padding: 3.5rem 0 2rem; border-bottom: 1px solid var(--rule); }
+
+.eyebrow {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  max-width: 30rem;
+}
+
+.lede {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--ink-soft);
+  max-width: var(--measure);
+}
+
+section { padding: 2.75rem 0; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+p, li, dd { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+
+strong { font-weight: 650; }
+
+ul { padding-left: 1.2rem; }
+li { margin-bottom: 0.55rem; }
+
+dl { margin: 0; }
+dt {
+  margin-top: 1.25rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+dd { margin: 0.3rem 0 0; }
+
+figure { margin: 1.5rem 0 0; }
+
+svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+
+svg text {
+  fill: var(--ink);
+  font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  text-anchor: middle;
+}
+svg text.small { font-weight: 400; font-size: 11px; fill: var(--ink-soft); }
+svg .box rect { fill: var(--bg); stroke: var(--rule); stroke-width: 1.5; }
+svg .box.em rect { fill: var(--accent-soft); stroke: var(--accent); }
+svg .box.strong rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+svg .box.out rect { fill: var(--panel); stroke: var(--accent); stroke-dasharray: 0; }
+svg .lane rect { fill: none; stroke: var(--rule); stroke-dasharray: 4 4; }
+svg .lane text { text-anchor: start; font-size: 11px; font-weight: 600; fill: var(--ink-soft); letter-spacing: 0.04em; text-transform: uppercase; }
+svg .link { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+svg .link.dashed { stroke-dasharray: 5 4; }
+svg .arrow { fill: var(--accent); stroke: none; }
+
+figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  max-width: var(--measure);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0 0;
+  font-size: 0.94rem;
+}
+caption {
+  text-align: left;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-bottom: 0.6rem;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+th { font-weight: 650; }
+thead th { border-bottom: 2px solid var(--rule); }
+tbody tr:last-child td { border-bottom: 0; }
+
+.note, .small {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  max-width: var(--measure);
+}
+
+footer {
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 34rem) {
+  table { font-size: 0.86rem; }
+  th, td { padding: 0.5rem 0.4rem; }
+}

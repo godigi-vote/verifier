@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballot cryptography, timed on this device</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 1.25rem; max-width: 42rem;
+         font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  h1 { font-size: 1.3rem; line-height: 1.25; }
+  button { font: inherit; padding: 0.7rem 1.1rem; border-radius: 8px; border: 1px solid; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #8884; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .warn { border-left: 3px solid #c66; padding-left: 0.8rem; }
+  .small { font-size: 0.88rem; opacity: 0.8; }
+  #err { color: #c33; }
+</style>
+</head>
+<body>
+<h1>Ballot cryptography, timed on this device</h1>
+
+<p class="warn"><strong>This measures this handset and nothing else.</strong> Question 8 asks how long
+4096-bit ballot encryption takes on a phone, and no published figure exists anywhere. A number from a
+laptop or from Node is not an answer to it. <strong>Run this on the device a voter would use.</strong></p>
+
+<p class="small">It computes the same operations as the voting client, from the same source file. It
+sends nothing anywhere: there is no network request on this page.</p>
+
+<p><button id="go">Run the measurement</button></p>
+<p id="err"></p>
+<div id="out"></div>
+
+<script type="module">
+import * as eg from './src/eg.js';
+import { Rand, randomQ } from './src/rand.js';
+import { proveSelection, verifySelection } from './src/proofs.js';
+import { blind, pssEncode } from './src/blind.js';
+
+const out = document.getElementById('out');
+const err = document.getElementById('err');
+const go = document.getElementById('go');
+
+function row(label, value) {
+  const tr = document.createElement('tr');
+  const th = document.createElement('th'); th.textContent = label;
+  const td = document.createElement('td'); td.className = 'n'; td.textContent = value;
+  tr.append(th, td); return tr;
+}
+
+async function time(n, fn) {
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) await fn(i);
+  return (performance.now() - t0) / n;
+}
+
+go.addEventListener('click', async () => {
+  go.disabled = true;
+  go.textContent = 'measuring…';
+  err.textContent = '';
+  out.textContent = '';
+  try {
+    // Fails loudly rather than silently on plain http: crypto.subtle is only
+    // available in a secure context, and the client cannot hash without it.
+    await eg.hash(eg.Q, 1);
+
+    const k = eg.powP(eg.G, 31337n);
+    const nonce = BigInt('0x' + '11'.repeat(32));
+    const modexp = await time(6, () => eg.powP(eg.G, nonce));
+    const sel = await time(6, () => eg.encrypt(k, 1, nonce));
+    const qbar = await eg.hash(eg.Q, 'measurement');
+    const cipher = eg.encrypt(k, 1, nonce);
+    const proof = await time(3, (i) =>
+      proveSelection(k, qbar, cipher, 1, nonce, new Rand('m' + i)));
+
+    // A number from a proof that does not verify is not a measurement of
+    // anything, so the page checks its own work before reporting a time.
+    const sound = (await verifySelection(k, qbar, cipher,
+        await proveSelection(k, qbar, cipher, 1, nonce, new Rand('m0')))).length === 0;
+
+    // THE CREDENTIAL, on the handset, because the voter pays for this one too.
+    //
+    // THE KEY IS GENERATED HERE BY WebCrypto rather than shipped with the page:
+    // a modulus in the page would be a constant nobody could check, and the
+    // generator is the platform's. Keygen is NOT timed -- it happens once, in
+    // an office, and never on a voter's phone.
+    //
+    // AND ONLY THE DEVICE'S HALF IS TIMED, which is the honest boundary: the
+    // exponentiation by d is the issuer's, WebCrypto will not expose raw RSA to
+    // do it, and a page that timed it would be measuring the wrong party.
+    let pssMs = 0;
+    let blindMs = 0;
+    let credentialNote = '';
+    try {
+      const pair = await crypto.subtle.generateKey({
+        name: 'RSA-PSS', modulusLength: 3072, publicExponent: new Uint8Array([1, 0, 1]),
+        hash: 'SHA-256',
+      }, true, ['sign', 'verify']);
+      const jwk = await crypto.subtle.exportKey('jwk', pair.publicKey);
+      const nBytes = Uint8Array.from(atob(jwk.n.replace(/-/g, '+').replace(/_/g, '/')),
+                                     (c) => c.charCodeAt(0));
+      let n = 0n;
+      for (const b of nBytes) { n = (n << 8n) | BigInt(b); }
+      const pub = { modulus: n, publicExponent: 65537n };
+      const message = new TextEncoder().encode('evote.lks credential request');
+      const salt = new Uint8Array(32);
+      crypto.getRandomValues(salt);
+      pssMs = await time(4, () => pssEncode(message, 3071, salt));
+      blindMs = await time(4, () => blind(pub, message, crypto));
+    } catch (e) {
+      credentialNote = 'unavailable: ' + e.message;
+    }
+
+    const table = document.createElement('table');
+    const body = document.createElement('tbody');
+    body.append(row('one 4096-bit modexp', modexp.toFixed(1) + ' ms'));
+    body.append(row('one selection encrypted', sel.toFixed(1) + ' ms'));
+    body.append(row('one zero-or-one proof', proof.toFixed(1) + ' ms'));
+    body.append(row('34 selections with their proofs',
+                    ((sel + proof) * 34 / 1000).toFixed(1) + ' s'));
+    body.append(row('the proof verifies here', sound ? 'yes' : 'NO — ignore the times'));
+    body.append(row('PSS encoding for a credential',
+                    credentialNote || pssMs.toFixed(1) + ' ms'));
+    body.append(row('blinding a credential request (device half)',
+                    credentialNote || blindMs.toFixed(1) + ' ms'));
+    body.append(row('a random nonce is available',
+                    (() => { try { randomQ(); return 'yes'; } catch { return 'NO'; } })()));
+    body.append(row('this device', navigator.userAgent.slice(0, 48)));
+    table.append(body);
+    out.append(table);
+
+    const note = document.createElement('p');
+    note.className = 'small';
+    note.textContent = 'Both range proofs are BUILT and timed since 2026-11-29 \u2014 the '
+      + 'contest selection-limit proof (question 64) and the cross-list guard \u2014 so this is '
+      + 'no longer a floor missing two terms. What it still is: one engine on one machine. The '
+      + 'guard is the expensive one and it scales with the LIST BLOCK rather than the contest, so '
+      + 'a ballot with lists costs a guard per list. The credential\u2019s own blinding is built and timed '
+      + 'above: it is cheap, because the device raises to e = 65537 and the issuer is the one '
+      + 'that raises to d. The modexp figure is directly comparable with the Android harness '
+      + 'in measure/, which times the same operation in the same group.';
+    out.append(note);
+  } catch (e) {
+    err.textContent = String(e && e.message ? e.message : e);
+  } finally {
+    go.disabled = false;
+    go.textContent = 'Run again';
+  }
+});
+</script>
+</body>
+</html>

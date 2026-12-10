@@ -1,0 +1,96 @@
+# 15th Saeima election, 3 October 2026 -- the published record, as fetched 2026-11-13.
+#
+# Source: the Central Election Commission's own publication,
+#   https://www.cvk.lv/saeima-2026-rezultati
+# taken from the results snapshot the page embeds, which carries
+#   status="galigi" (final), seq=1064, generated 2026-10-16T14:11:29.21672+03:00,
+#   1059 of 1059 precincts counted.
+#
+# Nothing here is computed by this project. The columns marked PUBLISHED are what CVK
+# states the result was, and the test recomputes them from the inputs alone.
+#
+# A  constituency  name  seats  validEnvelopes  validBallotPapers
+# L  list          constituency  listNo  ballotPapers  PUBLISHED-seats  candidates  short  name
+#
+# WHAT THIS FIXTURE CANNOT CHECK: candidate ranking, and which candidates the seats fall
+# to. The snapshot publishes per-list votes and seats but no per-candidate par/pret counts,
+# so only the threshold and the apportionment are exercised here. sv2022.tsv has the
+# candidate counts and checks the rest.
+#
+# The national turnout line, for reference: 806648 ballots cast, 804490 valid envelopes,
+# 1557615 registered voters, 51.78% turnout.
+A	Rīgas apgabals	38	276464	273189
+A	Vidzemes apgabals	26	236615	233707
+A	Latgales apgabals	12	86607	84862
+A	Kurzemes apgabals	11	96195	94879
+A	Zemgales apgabals	13	108609	107209
+L	Rīgas apgabals	1	44959	7	43	SV	SUVERĒNĀ VARA / APVIENĪBA JAUNLATVIEŠI
+L	Rīgas apgabals	2	7576	0	27	MM	Mēs mainām noteikumus
+L	Rīgas apgabals	3	1945	0	37	PP	Politisko partiju apvienība Saskaņas Centrs
+L	Rīgas apgabals	4	5146	0	43	ZU	Zaļo un Zemnieku savienība
+L	Rīgas apgabals	5	18309	3	43	NA	Nacionālā apvienība Visu Latvijai!-Tēvzemei un Brīvībai/LNNK
+L	Rīgas apgabals	6	2434	0	34	GS	Gobzema saraksts
+L	Rīgas apgabals	7	84160	13	43	AS	APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija
+L	Rīgas apgabals	8	37245	6	42	LP	LATVIJA PIRMAJĀ VIETĀ
+L	Rīgas apgabals	9	21087	3	43	JV	Jaunā VIENOTĪBA
+L	Rīgas apgabals	10	740	0	28	JJ	JKP Jaunā konservatīvā partija
+L	Rīgas apgabals	11	5957	0	33	LA	Latvijas attīstībai
+L	Rīgas apgabals	12	3034	0	25	AS12	Austošā Saule Latvijai
+L	Rīgas apgabals	13	6303	0	38	ST	Politiskā partija Stabilitātei!
+L	Rīgas apgabals	14	34294	6	43	PR	PROGRESĪVIE
+L	Vidzemes apgabals	1	18642	3	31	SV	SUVERĒNĀ VARA / APVIENĪBA JAUNLATVIEŠI
+L	Vidzemes apgabals	2	10693	0	20	MM	Mēs mainām noteikumus
+L	Vidzemes apgabals	3	1412	0	24	PP	Politisko partiju apvienība Saskaņas Centrs
+L	Vidzemes apgabals	4	11353	0	31	ZU	Zaļo un Zemnieku savienība
+L	Vidzemes apgabals	5	25813	3	31	NA	Nacionālā apvienība Visu Latvijai!-Tēvzemei un Brīvībai/LNNK
+L	Vidzemes apgabals	6	2643	0	16	GS	Gobzema saraksts
+L	Vidzemes apgabals	7	94440	13	31	AS	APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija
+L	Vidzemes apgabals	8	23243	3	31	LP	LATVIJA PIRMAJĀ VIETĀ
+L	Vidzemes apgabals	9	16904	2	31	JV	Jaunā VIENOTĪBA
+L	Vidzemes apgabals	10	791	0	19	JJ	JKP Jaunā konservatīvā partija
+L	Vidzemes apgabals	11	6226	0	23	LA	Latvijas attīstībai
+L	Vidzemes apgabals	12	3995	0	24	AS12	Austošā Saule Latvijai
+L	Vidzemes apgabals	13	2151	0	4	ST	Politiskā partija Stabilitātei!
+L	Vidzemes apgabals	14	15401	2	31	PR	PROGRESĪVIE
+L	Latgales apgabals	1	14953	3	17	SV	SUVERĒNĀ VARA / APVIENĪBA JAUNLATVIEŠI
+L	Latgales apgabals	2	1721	0	11	MM	Mēs mainām noteikumus
+L	Latgales apgabals	3	1942	0	16	PP	Politisko partiju apvienība Saskaņas Centrs
+L	Latgales apgabals	4	5786	0	17	ZU	Zaļo un Zemnieku savienība
+L	Latgales apgabals	5	5832	1	17	NA	Nacionālā apvienība Visu Latvijai!-Tēvzemei un Brīvībai/LNNK
+L	Latgales apgabals	6	300	0	4	GS	Gobzema saraksts
+L	Latgales apgabals	7	16332	3	17	AS	APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija
+L	Latgales apgabals	8	25174	5	17	LP	LATVIJA PIRMAJĀ VIETĀ
+L	Latgales apgabals	9	2615	0	17	JV	Jaunā VIENOTĪBA
+L	Latgales apgabals	10	224	0	10	JJ	JKP Jaunā konservatīvā partija
+L	Latgales apgabals	11	1252	0	6	LA	Latvijas attīstībai
+L	Latgales apgabals	12	468	0	7	AS12	Austošā Saule Latvijai
+L	Latgales apgabals	13	5515	0	7	ST	Politiskā partija Stabilitātei!
+L	Latgales apgabals	14	2748	0	17	PR	PROGRESĪVIE
+L	Kurzemes apgabals	1	5564	1	15	SV	SUVERĒNĀ VARA / APVIENĪBA JAUNLATVIEŠI
+L	Kurzemes apgabals	2	3830	0	9	MM	Mēs mainām noteikumus
+L	Kurzemes apgabals	3	747	0	8	PP	Politisko partiju apvienība Saskaņas Centrs
+L	Kurzemes apgabals	4	6482	0	16	ZU	Zaļo un Zemnieku savienība
+L	Kurzemes apgabals	5	8771	1	16	NA	Nacionālā apvienība Visu Latvijai!-Tēvzemei un Brīvībai/LNNK
+L	Kurzemes apgabals	6	1133	0	7	GS	Gobzema saraksts
+L	Kurzemes apgabals	7	45435	6	16	AS	APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija
+L	Kurzemes apgabals	8	8096	1	16	LP	LATVIJA PIRMAJĀ VIETĀ
+L	Kurzemes apgabals	9	4692	1	16	JV	Jaunā VIENOTĪBA
+L	Kurzemes apgabals	10	305	0	11	JJ	JKP Jaunā konservatīvā partija
+L	Kurzemes apgabals	11	1941	0	11	LA	Latvijas attīstībai
+L	Kurzemes apgabals	12	1414	0	10	AS12	Austošā Saule Latvijai
+L	Kurzemes apgabals	13	1065	0	5	ST	Politiskā partija Stabilitātei!
+L	Kurzemes apgabals	14	5404	1	16	PR	PROGRESĪVIE
+L	Zemgales apgabals	1	10093	1	18	SV	SUVERĒNĀ VARA / APVIENĪBA JAUNLATVIEŠI
+L	Zemgales apgabals	2	3759	0	10	MM	Mēs mainām noteikumus
+L	Zemgales apgabals	3	552	0	18	PP	Politisko partiju apvienība Saskaņas Centrs
+L	Zemgales apgabals	4	6638	0	18	ZU	Zaļo un Zemnieku savienība
+L	Zemgales apgabals	5	12854	2	18	NA	Nacionālā apvienība Visu Latvijai!-Tēvzemei un Brīvībai/LNNK
+L	Zemgales apgabals	6	1390	0	11	GS	Gobzema saraksts
+L	Zemgales apgabals	7	43525	6	18	AS	APVIENOTAIS SARAKSTS - Latvijas Zaļā partija, Latvijas Reģionu Apvienība, Liepājas partija
+L	Zemgales apgabals	8	11440	2	18	LP	LATVIJA PIRMAJĀ VIETĀ
+L	Zemgales apgabals	9	5885	1	18	JV	Jaunā VIENOTĪBA
+L	Zemgales apgabals	10	568	0	16	JJ	JKP Jaunā konservatīvā partija
+L	Zemgales apgabals	11	2157	0	11	LA	Latvijas attīstībai
+L	Zemgales apgabals	12	1785	0	9	AS12	Austošā Saule Latvijai
+L	Zemgales apgabals	13	1028	0	6	ST	Politiskā partija Stabilitātei!
+L	Zemgales apgabals	14	5535	1	18	PR	PROGRESĪVIE

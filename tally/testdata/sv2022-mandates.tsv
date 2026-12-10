@@ -1,0 +1,76 @@
+# 14th Saeima mandate decisions and notices, 2022-11-01 to 2026-02-26 -- fetched 2026-11-29.
+#
+# PUBLISHED by the Saeima itself, which is the only body that records who HELD a
+# mandate:  https://www.saeima.lv/steno/alf_rad/14saeima/Deputati.htm
+# Read against CVK's published elected set:
+#   https://arhivs.cvk.lv/lv/14-saeima-ieveletie-deputati/ -- 100 names, which match
+#   sv2022.tsv's PUBLISHED-elected column exactly on constituency, name and count
+#   (checked 2026-11-29; that page states "Vesturiska kartoteka -- saturs netiek
+#   papildinats", and CVK names decision Nr. 98 as the result's source).
+#
+# Columns 1-4 are Saeima's publication, verbatim; the name in column 4 is in the
+# Latvian genitive because the decision's own title is. Columns 5-10 are OURS: the
+# candidate that name resolves to, and the place THIS REPOSITORY's arithmetic gives
+# them. See section 51 in docs/QUESTIONS-DECIDED.md.
+#
+# kind:  confirmed = a mandate confirmed outright -- Art. 41 succession, or a deputy
+#        who missed the first sitting;  temporary = confirmed only for as long as that
+#        list's elected deputies serve as ministers (the "soft mandate");
+#        permanent = a temporary holder's mandate became permanent;
+#        restored = an elected deputy's own mandate resumed when they left office.
+#
+# date	decision	kind	as-published	candidate	constituency	list	place	in-CVK-elected-100	votes
+2022-11-17	10/Lm14	confirmed	Gundara Daudzes	Gundars Daudze	Kurzeme	3	2	yes	27031
+2022-11-17	11/Lm14	confirmed	Jekaterinas Dorošķevičas	Jekaterina Dorošķeviča	Latgale	8	5	no	24434
+2022-12-15	40/Lm14	temporary	Ģirta Lapiņa	Ģirts Lapiņš	Rīga	11	6	no	21646
+2022-12-15	41/Lm14	temporary	Jurģa Klotiņa	Jurģis Klotiņš	Rīga	11	5	no	21912
+2022-12-15	42/Lm14	temporary	Normunda Dzintara	Normunds Dzintars	Kurzeme	11	3	no	12485
+2022-12-15	43/Lm14	temporary	Arnolda Jātnieka	Arnolds Jātnieks	Zemgale	11	3	no	16100
+2022-12-15	44/Lm14	temporary	Ilzes Verginas	Ilze Vergina	Vidzeme	1	9	no	60918
+2022-12-15	45/Lm14	temporary	Edmunda Jurēvica	Edmunds Jurēvics	Rīga	1	12	no	60668
+2022-12-15	46/Lm14	temporary	Jāņa Reira	Jānis Reirs	Zemgale	1	4	no	24378
+2022-12-15	47/Lm14	temporary	Gata Liepiņa	Gatis Liepiņš	Rīga	1	13	no	60354
+2022-12-15	48/Lm14	temporary	Ata Labuča	Atis Labucis	Vidzeme	1	10	no	60788
+2022-12-15	49/Lm14	temporary	Ingrīdas Circenes	Ingrīda Circene	Kurzeme	1	3	no	20234
+2022-12-15	50/Lm14	temporary	Viktorijas Baires	Viktorija Baire	Vidzeme	1	11	no	60731
+2022-12-15	51/Lm14	temporary	Edgara Putras	Edgars Putra	Kurzeme	18	4	no	26868
+2022-12-15	52/Lm14	temporary	Ievas Brantes	Ieva Brante	Rīga	18	5	no	21243
+2022-12-15	53/Lm14	temporary	Andreja Svilāna	Andrejs Svilāns	Vidzeme	18	6	no	33536
+2023-06-22	-	permanent	Edmunda Jurēvica	Edmunds Jurēvics	Rīga	1	12	no	60668
+2023-09-20	-	restored	Ilzes Indriksones	Ilze Indriksone	Kurzeme	11	1	yes	14148
+2023-09-20	-	restored	Jāņa Vitenberga	Jānis Vitenbergs	Zemgale	11	1	yes	18340
+2023-09-20	-	restored	Naura Puntuļa	Nauris Puntulis	Rīga	11	3	yes	23010
+2023-09-20	-	restored	Ināras Mūrnieces	Ināra Mūrniece	Rīga	11	1	yes	25226
+2023-09-20	-	restored	Raimonda Čudara	Raimonds Čudars	Vidzeme	1	5	yes	61990
+2023-09-20	-	restored	Didža Šmita	Didzis Šmits	Rīga	18	2	yes	22822
+2023-09-20	-	restored	Māra Kučinska	Māris Kučinskis	Kurzeme	18	1	yes	28269
+2023-09-20	-	restored	Māra Sprindžuka	Māris Sprindžuks	Vidzeme	18	3	yes	36142
+2023-09-21	244/Lm14	temporary	Viktorijas Baires	Viktorija Baire	Vidzeme	1	11	no	60731
+2023-09-21	245/Lm14	temporary	Ligitas Ginteres	Ligita Gintere	Zemgale	3	4	no	26225
+2023-09-21	246/Lm14	temporary	Didža Zemmera	Didzis Zemmers	Vidzeme	3	5	no	32752
+2023-09-21	247/Lm14	temporary	Ģirta Štekerhofa	Ģirts Štekerhofs	Kurzeme	3	4	no	25864
+2023-09-21	248/Lm14	temporary	Valda Maslovska	Valdis Maslovskis	Latgale	3	4	no	17270
+2023-09-21	249/Lm14	temporary	Mairitas Lūses	Mairita Lūse	Rīga	15	6	no	29369
+2023-09-21	250/Lm14	temporary	Ervina Labanovska	Ervins Labanovskis	Vidzeme	15	3	no	16518
+2023-09-21	251/Lm14	temporary	Alīnas Gendeles	Alīna Gendele	Latgale	1	3	no	8364
+2023-09-21	252/Lm14	temporary	Ģirta Valda Kristovska	Ģirts Valdis Kristovskis	Kurzeme	1	5	no	19214
+2023-10-05	345/Lm14	confirmed	Edgara Putras	Edgars Putra	Kurzeme	18	4	no	26868
+2024-02-22	447/Lm14	confirmed	Amila Saļimova	Amils Saļimovs	Vidzeme	8	2	no	9908
+2024-04-25	-	restored	Artura Krišjāņa Kariņa	Arturs Krišjānis Kariņš	Vidzeme	1	1	yes	94158
+2024-07-25	541/Lm14	confirmed	Jurģa Klotiņa	Jurģis Klotiņš	Rīga	11	5	no	21912
+2024-07-25	542/Lm14	confirmed	Ilzes Stobovas	Ilze Stobova	Latgale	12	3	no	7801
+2024-09-05	-	permanent	Ilzes Verginas	Ilze Vergina	Vidzeme	1	9	no	60918
+2024-09-05	552/Lm14	temporary	Viestura Zariņa	Viesturs Zariņš	Vidzeme	1	12	no	60699
+2025-02-27	-	restored	Ulda Auguļa	Uldis Augulis	Kurzeme	3	1	yes	27941
+2025-02-27	-	restored	Kaspara Briškena	Kaspars Briškens	Vidzeme	15	1	yes	20008
+2025-02-27	-	restored	Andas Čakšas	Anda Čakša	Zemgale	1	1	yes	26799
+2025-03-13	672/Lm14	temporary	Līgas Rasnačas	Līga Rasnača	Zemgale	15	2	no	6139
+2025-06-12	737/Lm14	temporary	Selmas Teodoras Levrences	Selma Teodora Levrence	Rīga	15	7	no	29248
+2025-06-12	738/Lm14	confirmed	Maijas Armaņevas	Maija Armaņeva	Rīga	12	5	no	26671
+2025-06-19	-	restored	Ingas Bērziņas	Inga Bērziņa	Kurzeme	1	2	yes	21267
+2025-06-19	761/Lm14	confirmed	Viļa Sruoģa	Vilis Sruoģis	Rīga	8	7	no	29561
+2025-06-19	762/Lm14	confirmed	Andreja Svilāna	Andrejs Svilāns	Vidzeme	18	6	no	33536
+2025-06-19	771/Lm14	temporary	Jāņa Zariņa	Jānis Zariņš	Vidzeme	1	13	no	60677
+2025-09-04	777/Lm14	confirmed	Jeļenas Kļaviņas	Jeļena Kļaviņa	Latgale	8	6	no	24225
+2025-10-16	836/Lm14	confirmed	Jāņa Dineviča	Jānis Dinevičs	Rīga	3	4	no	16944
+2026-01-15	886/Lm14	confirmed	Lienes Gāteres	Liene Gātere	Kurzeme	15	2	no	6209

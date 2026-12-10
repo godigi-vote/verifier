@@ -1,0 +1,54 @@
+{
+  "_": "Emitted by a main compiled against log/src -- see web_client/README.md. Hex is LOWERCASE here because the log's POST /submit accepts [0-9a-f] only, which is the opposite of the record's uppercase. SUBMISSION VECTORS RE-EMITTED 2026-11-27 for question 65: the leaf now begins with a VERSION byte and its first field is a BALLOT FIELD of one or two framed parts. The Merkle vectors above are unchanged and do not depend on the framing -- their leaves are seven ASCII strings. Emitted by a main that calls the real Admission.Submission.canonical(), not a hand-framing: what is pinned is that code and not the emitter's reading of it.",
+  "leaf_data": [
+    "65766f74652e6c6b73207375626d697373696f6e2030",
+    "65766f74652e6c6b73207375626d697373696f6e2031",
+    "65766f74652e6c6b73207375626d697373696f6e2032",
+    "65766f74652e6c6b73207375626d697373696f6e2033",
+    "65766f74652e6c6b73207375626d697373696f6e2034",
+    "65766f74652e6c6b73207375626d697373696f6e2035",
+    "65766f74652e6c6b73207375626d697373696f6e2036"
+  ],
+  "leaf_hashes": [
+    "d35bcde841923570361150215a16fb1c641bc6373f33d33894fa19242b5a9988",
+    "272a07682e1a4697d882c5ddfde7cd2487262157abc7d22b90ac9df15092809c",
+    "985061cfb46a760a42355f0129f06ffa9fd32f53081da17c7be78fefa524cd3b",
+    "854bbf164b894ec18be09bff98bb0c22a00739102c9c4f618bfb875d12aea04d",
+    "36db776c9c8f042578fe585051b4d5759328ab9d3c197a7ca1b85445784efd51",
+    "70db84333a4930bd7daccab9fcca37d14a8b7d92698312cca6d39e6cb7e94f16",
+    "75f550f7a9b07c8094e944ff8cfabae86c2d76b6d2eb2415cd882ae6f0815f37"
+  ],
+  "empty_root": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "node_hash_0_1": "e0a05b9b1cccf7079236123cb69cc59f4288aa50479f5cd32cc23886d3f8abba",
+  "tree_size": 7,
+  "root": "534e55d65d738aaac18c79cac9869df793d61aff4783ea7b776524733a7ccd31",
+  "root_at_4": "ad0a011dfa2ad9867f61c9920ab461ef471c6146c1504f39dadc065a36353dff",
+  "inclusion_path_3_of_7": [
+    "985061cfb46a760a42355f0129f06ffa9fd32f53081da17c7be78fefa524cd3b",
+    "e0a05b9b1cccf7079236123cb69cc59f4288aa50479f5cd32cc23886d3f8abba",
+    "4a4bfebef52e34f05fc116efaa6ffd578b7ddbfad1fc9fd3d952dc331257b2ea"
+  ],
+  "inclusion_index": 3,
+  "consistency_4_to_7": [
+    "4a4bfebef52e34f05fc116efaa6ffd578b7ddbfad1fc9fd3d952dc331257b2ea"
+  ],
+  "range_frontier_2_5_of_7": [
+    "e0a05b9b1cccf7079236123cb69cc59f4288aa50479f5cd32cc23886d3f8abba",
+    "70db84333a4930bd7daccab9fcca37d14a8b7d92698312cca6d39e6cb7e94f16",
+    "75f550f7a9b07c8094e944ff8cfabae86c2d76b6d2eb2415cd882ae6f0815f37"
+  ],
+  "range_lo": 2,
+  "range_hi": 5,
+  "submission_version": "01",
+  "submission_ballot": "612062616c6c6f742c206f70617175652061742074686973206c61796572",
+  "submission_cross_list": "7b2263726f73735f6c697374223a22612070726f6f662c206f70617175652061742074686973206c61796572227d",
+  "submission_public_key": "0102030405",
+  "submission_blind_sig": "aabb",
+  "submission_cred_sig": "cc",
+  "submission_ballot_field": "0000001e612062616c6c6f742c206f70617175652061742074686973206c61796572",
+  "submission_canonical": "01000000220000001e612062616c6c6f742c206f70617175652061742074686973206c6179657200000005010203040500000002aabb00000001cc",
+  "submission_leaf_hash": "1d776c8b53b992c271f3b27ebc0b7ba19f86a238335c50087f2be10696cd2c9b",
+  "submission_ballot_field_two": "0000001e612062616c6c6f742c206f70617175652061742074686973206c617965720000002e7b2263726f73735f6c697374223a22612070726f6f662c206f70617175652061742074686973206c61796572227d",
+  "submission_canonical_two": "01000000540000001e612062616c6c6f742c206f70617175652061742074686973206c617965720000002e7b2263726f73735f6c697374223a22612070726f6f662c206f70617175652061742074686973206c61796572227d00000005010203040500000002aabb00000001cc",
+  "submission_leaf_hash_two": "a70f94c60800140f87e7ff141567af7e8773fa8708a8aa2fd7ed97c4723d9143"
+}

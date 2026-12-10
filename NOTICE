@@ -1,0 +1,108 @@
+godigi.vote — a prototype of a public election system
+Copyright 2026 SIA LK Solutions (reg. 40203383781)
+
+Authored by Kārlis Laganovskis, who holds the moral rights, including the right
+to be identified as the author. The economic rights were assigned to the company
+on 2026-12-10 -- clause 3.2 of that assignment is why this line is here.
+
+This product includes software developed as part of the godigi.vote project.
+Licensed under the Apache License, Version 2.0 — see LICENSE.
+Commercial terms are also available — see LICENSING.md.
+
+
+================================================================================
+TRADEMARKS
+================================================================================
+
+ElectionGuard is a trademark of Microsoft Corporation. eParaksts is a service of
+LVRTC. The EU Digital Identity Wallet is a European Union framework. Saeima and
+CVK are Latvian state institutions.
+
+THIS PROJECT IS NOT AFFILIATED WITH, ENDORSED BY, OR SUPPORTED BY ANY OF THEM.
+Those names appear here only to say truthfully what this software is compatible
+or interoperable with, and nothing here is certified, conformant, approved or
+registered under any scheme any of them operates.
+
+This section is in NOTICE deliberately: the Apache License 2.0 section 4(d)
+requires a redistributor to carry this file, so the statement travels with every
+copy of the work rather than living only on a web page. docs/TRADEMARKS.md is
+the rule it follows.
+
+================================================================================
+THIRD-PARTY NOTICES
+================================================================================
+
+This repository contains material from, and work derived from, the projects
+below. Each is licensed under the MIT License, whose text follows once at the
+end of this file.
+
+--------------------------------------------------------------------------------
+1. AU-HC/electionguard-verifier-go
+
+    Copyright (c) 2023 AU-HC
+
+WHAT WE USE IT FOR, AND WHY THIS NOTICE IS HERE. The group parameters and the
+hash construction in record/src/lks/evote/record/Eg.java were TRANSCRIBED from
+that project's source -- core/correct_election_constants.go for the parameters
+and crypto/hash.go for the hash -- because, as verifier/SPEC-1.91.md records,
+there is no ElectionGuard 1.91 specification document to read. That file says so
+in its own header.
+
+Whether a transcription of constants and a hash construction into another
+language is a "substantial portion" of that Software is a question for a lawyer.
+This notice is carried because it costs nothing and does not depend on the
+answer. docs/THIRD-PARTY-INTERESTS.md section 1.2 is where that reasoning lives.
+
+record/verify.sh also clones and runs that verifier. Running it is not
+redistribution, and nothing of it is copied into this tree by that script.
+
+--------------------------------------------------------------------------------
+2. mitre/ElectionGuardVerifier1X.jl
+
+    Copyright (c) 2023 The MITRE Corporation.  All Rights Reserved.
+
+record/verify.sh clones and runs this verifier over the published record.
+Nothing of it is copied into this tree, and no code here is derived from it.
+The notice is carried because the project is named in our claims: it is one of
+the two independent verifiers docs/THIRD-PARTY-CHECK.md rests on.
+
+--------------------------------------------------------------------------------
+3. microsoft/electionguard — the ElectionGuard specifications
+
+    Copyright (c) Microsoft Corporation.
+
+The four official specification documents are redistributed verbatim in
+verifier/spec/ as PDFs, at the hashes verifier/README.md records:
+
+    EG_spec_v1_0.pdf   EG_spec_v1_1.pdf   EG_Spec_2_0.pdf   EG_Spec_2_1.pdf
+
+That project's MIT licence covers "the Software and associated documentation
+files", which is the permission relied on. They are vendored rather than linked
+because a verifier whose normative reference is a URL stops being checkable the
+day the URL moves.
+
+NO PATENT LICENCE IS GRANTED BY ANY OF THE ABOVE. The MIT License conveys
+copyright permission and says nothing about patents, which is recorded in
+docs/THIRD-PARTY-INTERESTS.md section 3.1 and is not a defect in this notice.
+
+--------------------------------------------------------------------------------
+The MIT License, as it appears in each of the three projects above
+--------------------------------------------------------------------------------
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

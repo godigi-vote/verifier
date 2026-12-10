@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A ballot, marked and encrypted on this device</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 1.25rem; max-width: 42rem;
+         font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  h1 { font-size: 1.3rem; line-height: 1.25; }
+  h2 { font-size: 1.05rem; margin-bottom: 0.2rem; }
+  button { font: inherit; padding: 0.7rem 1.1rem; border-radius: 8px; border: 1px solid; }
+  fieldset { border: 1px solid #8886; border-radius: 8px; margin: 1rem 0; padding: 0.6rem 0.9rem; }
+  legend { padding: 0 0.3rem; font-weight: 600; }
+  label { display: block; padding: 0.3rem 0; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #8884; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .warn { border-left: 3px solid #c66; padding-left: 0.8rem; }
+  .small { font-size: 0.88rem; opacity: 0.8; }
+  .limit { font-size: 0.88rem; opacity: 0.8; }
+  .over { color: #c33; font-weight: 600; }
+  #err { color: #c33; }
+  input, select { font: inherit; }
+</style>
+</head>
+<body>
+<h1>A ballot, marked and encrypted on this device</h1>
+
+<p class="warn"><strong>This is not a voting client and it casts nothing.</strong> There is no
+identity step, no credential, no submission and <strong>no network request on this page</strong>. It
+reads a published parameter set, lets you mark a ballot, and encrypts it with the same source files
+the client would use — so that the last piece of arithmetic between the cryptographic core and a real
+client can be looked at.</p>
+
+<p class="small">The selection limit is <strong>per contest</strong> and comes from the parameter
+set's own <code>votes_allowed</code>. Nothing here guesses it: a limit this page invented would be a
+limit no verifier could check against the manifest.</p>
+
+<p>
+  <label>parameter set directory
+    <input id="dir" size="42" value="../record/out/samples/referendum">
+  </label>
+  <button id="load">Load it</button>
+</p>
+<p class="small">Any directory holding a 1.91 <code>manifest.json</code> and <code>context.json</code>.
+The sample sets are build output — run <code>record/samples.sh</code> if the path is empty.</p>
+
+<p id="err"></p>
+<div id="ballot"></div>
+<p id="actions"></p>
+<div id="out"></div>
+
+<script type="module">
+import * as ballot from './src/ballot.js';
+import { Rand } from './src/rand.js';
+
+const err = document.getElementById('err');
+const area = document.getElementById('ballot');
+const actions = document.getElementById('actions');
+const out = document.getElementById('out');
+
+let contests = [];
+let manifest = null;
+let params = null;
+
+function fail(e) {
+  err.textContent = String(e && e.message ? e.message : e);
+}
+
+function limitText(c, marked) {
+  const over = marked > c.limit;
+  return `<span class="${over ? 'over' : 'limit'}">${marked} of ${c.limit} marked`
+    + `${over ? ' — too many, this contest cannot be cast' : ''}</span>`;
+}
+
+function render() {
+  area.innerHTML = '';
+  for (const c of contests) {
+    const set = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = c.name;
+    set.appendChild(legend);
+    for (const s of c.selections) {
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.dataset.contest = c.id;
+      box.value = s.id;
+      box.addEventListener('change', () => update(c));
+      label.appendChild(box);
+      label.appendChild(document.createTextNode(' ' + s.name));
+      set.appendChild(label);
+    }
+    const state = document.createElement('p');
+    state.id = 'state-' + c.id;
+    set.appendChild(state);
+    area.appendChild(set);
+    update(c);
+  }
+  actions.innerHTML = '<button id="go">Encrypt this ballot</button>';
+  document.getElementById('go').addEventListener('click', encrypt);
+}
+
+/**
+ * The limit is shown and the refusal is the module's, not the page's. A page
+ * that enforced its own rule could disagree with the client that casts; a page
+ * that disabled the next checkbox would also hide from the voter that they are
+ * at the limit, which is the one thing they need to know.
+ */
+function update(c) {
+  const marked = marksFor(c.id);
+  const state = document.getElementById('state-' + c.id);
+  const why = ballot.refusal(c, marked);
+  state.innerHTML = limitText(c, marked.length)
+    + (why && marked.length <= c.limit ? ` — ${why}` : '');
+}
+
+function marksFor(id) {
+  return Array.from(document.querySelectorAll(`input[data-contest="${id}"]:checked`))
+    .map((b) => b.value);
+}
+
+document.getElementById('load').addEventListener('click', async () => {
+  err.textContent = '';
+  out.innerHTML = '';
+  const dir = document.getElementById('dir').value.replace(/\/$/, '');
+  try {
+    const [loaded, context] = await Promise.all([
+      fetch(`${dir}/manifest.json`).then((r) => {
+        if (!r.ok) throw new Error(`${dir}/manifest.json: ${r.status}`);
+        return r.json();
+      }),
+      fetch(`${dir}/context.json`).then((r) => {
+        if (!r.ok) throw new Error(`${dir}/context.json: ${r.status}`);
+        return r.json();
+      }),
+    ]);
+    manifest = loaded;
+    contests = ballot.contests(manifest);
+    params = ballot.parameters(context);
+    render();
+  } catch (e) {
+    fail(e);
+  }
+});
+
+async function encrypt() {
+  err.textContent = '';
+  out.innerHTML = '<p class="small">encrypting…</p>';
+  try {
+    const chosen = {};
+    for (const c of contests) {
+      chosen[c.id] = marksFor(c.id);
+      const why = ballot.refusal(c, chosen[c.id]);
+      if (why) {
+        throw new Error(`${c.name}: ${why}`);
+      }
+    }
+    const t0 = performance.now();
+    // The platform generator, not a seeded Rand: a predictable nonce here is a
+    // PRIVACY failure rather than a correctness one -- the proof still verifies
+    // and the faked branch leaks which branch was faked.
+    const encrypted = await ballot.encryptBallot({
+      manifest,
+      k: params.k,
+      extendedBaseHash: params.extendedBaseHash,
+      chosen,
+    });
+    const encryptedMs = performance.now() - t0;
+
+    const t1 = performance.now();
+    const failures = await ballot.selfVerify({
+      k: params.k, extendedBaseHash: params.extendedBaseHash, encryptedContests: encrypted,
+    });
+    const verifiedMs = performance.now() - t1;
+
+    // THE CROSS-LIST GUARD, if this manifest has list blocks -- the one step
+    // ElectionGuard declines to define. A sample parameter set has none (none of
+    // the four shapes is open-list), so this stays empty unless the page is
+    // pointed at an open-list record; the line below says which happened rather
+    // than leaving a reader to assume the proof was built.
+    const t2 = performance.now();
+    const crossList = await ballot.proveCrossLists({
+      k: params.k, extendedBaseHash: params.extendedBaseHash, manifest,
+      encryptedContests: encrypted, chosen,
+    });
+    const crossListMs = performance.now() - t2;
+    let crossListRow = '<tr><td>cross-list guard</td><td class="n">no list blocks'
+      + ' in this manifest</td></tr>';
+    if (crossList.lists.length > 0) {
+      const ciphersById = new Map();
+      for (const c of encrypted) {
+        for (const sel of c.selections) {
+          ciphersById.set(sel.id, sel.cipher);
+        }
+      }
+      const xlFailures = await ballot.verifyCrossLists({
+        k: params.k, extendedBaseHash: params.extendedBaseHash, manifest, ciphersById,
+        bound: crossList.bound, lists: crossList.lists,
+      });
+      crossListRow = `<tr><td>cross-list guard, ${crossList.lists.length} list(s) at bound`
+        + ` ${crossList.bound}</td><td class="n">${crossListMs.toFixed(0)} ms,`
+        + ` ${xlFailures.length} did not verify</td></tr>`;
+    }
+
+    const rows = encrypted.map((c) => `<tr><td>${c.id}</td><td class="n">${c.marked}</td>`
+      + `<td class="n">${c.limit}</td><td class="n">${c.selections.length}</td></tr>`).join('');
+    out.innerHTML = `
+      <h2>What was built</h2>
+      <table><tr><th>contest</th><th>marked</th><th>limit</th><th>selections</th></tr>
+      ${rows}</table>
+      <table>
+        <tr><td>encrypted and proved</td><td class="n">${encryptedMs.toFixed(0)} ms</td></tr>
+        <tr><td>re-verified by this page</td><td class="n">${verifiedMs.toFixed(0)} ms</td></tr>
+        <tr><td>proofs that did not verify</td><td class="n">${failures.length}</td></tr>
+        ${crossListRow}
+      </table>
+      ${failures.length ? `<p class="over">${failures.join('<br>')}</p>` : ''}
+      <p class="warn"><strong>Nothing was sent and nothing was cast.</strong> The re-verification
+      above catches a bug in this page, not a hostile one: a check that runs inside the thing it is
+      checking would report success either way. That is question 30's finding, and it is why the
+      answer to a tampered client is a published record and a paper ballot rather than a
+      self-check.</p>
+      <p class="small">A nonce per selection exists in memory and must never be cast: it is what a
+      spoil-and-inspect challenge needs, and a nonce in the record would decrypt a vote.</p>`;
+  } catch (e) {
+    out.innerHTML = '';
+    fail(e);
+  }
+}
+</script>
+</body>
+</html>

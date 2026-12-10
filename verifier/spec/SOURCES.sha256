@@ -1,0 +1,17 @@
+# The four ElectionGuard specification documents, by SHA-256.
+#
+# COMPUTED BY US, BECAUSE NOBODY PUBLISHES ONE. Checked 2026-11-24: the GitHub
+# release API reports a null digest for all twelve assets in that repository,
+# there is no SHA256SUMS file, and no release note or documentation page lists a
+# hash. So these are OUR digests of what those URLs served on 2026-11-24, and
+# they are a pin rather than a corroboration.
+#
+# Verified the same day: each of these is byte-identical to the copy this
+# repository had vendored since before 2026-11-09, so the pin is of the document
+# the specification reconstruction was actually read from.
+#
+# Check a directory of fetched PDFs with:  sha256sum -c SOURCES.sha256
+c21a14095c4f1ff58748b06fc91526c429397255eb5a1a5304704d225c51094f  EG_spec_v1_0.pdf
+65dc8c48c69f059f74e0b3c1b76be924fff01b35f7c5b033fee1d09589f867ee  EG_spec_v1_1.pdf
+826515343b7248e2110f3101271e1cb4330b256b84bf317e61a6570c8cd97dff  EG_Spec_2_0.pdf
+a263ab3cd2cf28f05de324ecd2d9752ffed45f814709582b4c2bb23d1826b936  EG_Spec_2_1.pdf

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>A digital voting channel for a paper election</title>
+<meta name="description" content="A prototype digital voting channel added to a paper election: an encrypted election record two independent verifiers accept, a transparency log with witnesses, and blind-signed single-use credentials.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="eyebrow">Prototype &middot; not deployed &middot; no real voters</p>
+  <h1>A digital voting channel that does not weaken the paper election it is added to</h1>
+  <p class="lede">An end-to-end verifiable voting channel built for Latvian elections, in which
+  <strong>an in-person paper ballot always supersedes a digital one</strong>. Its encrypted election
+  record is accepted by <strong>two independent third-party verifiers</strong> &mdash; MITRE's and
+  Aarhus University's &mdash; written by teams unrelated to this project and to each other.</p>
+</header>
+
+<main>
+
+<section id="claim">
+  <h2>The claim, stated narrowly on purpose</h2>
+  <p>The honest claim is not that elections can be digitised securely. It is that
+  <strong>a digital channel can be added to a paper election without weakening it</strong>. In-person
+  voting stays primary; the paper ballot supersedes the digital one; and that is where a voter whose
+  device was tampered with gets a remedy that cryptography alone cannot give them.</p>
+  <p>Everything below follows from that one decision.</p>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <figure>
+  <svg viewBox="0 0 960 460" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="flow-title">The flow from a person to a published, verifiable result</title>
+    <desc id="flow-desc">Identity proves a person is of voting age; a separate register answers
+    eligibility; an issuer blind-signs a credential so no link exists between voter and credential;
+    the client casts an encrypted ballot carrying only that credential; the submission enters a
+    transparency log co-signed by witnesses and replicated by mirrors; guardians perform threshold
+    decryption; the published record is checked by independent verifiers and anyone may re-run the
+    count. A separate paper channel supersedes the digital one.</desc>
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" class="arrow"/>
+      </marker>
+    </defs>
+
+    <g class="lane">
+      <rect x="8" y="8" width="944" height="250" rx="10"/>
+      <text x="22" y="30">The digital channel</text>
+    </g>
+
+    <g class="box"><rect x="24" y="56" width="150" height="74" rx="8"/>
+      <text x="99" y="82">Voter's device</text><text x="99" y="104" class="small">holds the credential key</text></g>
+    <g class="box"><rect x="212" y="46" width="166" height="46" rx="8"/>
+      <text x="295" y="74">eParaksts / EUDI wallet</text></g>
+    <g class="box"><rect x="212" y="104" width="166" height="46" rx="8"/>
+      <text x="295" y="126">Voter register</text><text x="295" y="142" class="small">may vote in this election</text></g>
+    <g class="box em"><rect x="416" y="56" width="150" height="74" rx="8"/>
+      <text x="491" y="82">Issuer</text><text x="491" y="104" class="small">blind-signs a credential</text></g>
+    <g class="box"><rect x="604" y="56" width="150" height="74" rx="8"/>
+      <text x="679" y="82">Encrypted ballot</text><text x="679" y="104" class="small">carries the credential only</text></g>
+    <g class="box em"><rect x="792" y="56" width="144" height="74" rx="8"/>
+      <text x="864" y="82">Transparency log</text><text x="864" y="104" class="small">witnesses co-sign</text></g>
+
+    <g class="box"><rect x="604" y="168" width="150" height="62" rx="8"/>
+      <text x="679" y="192">Guardians</text><text x="679" y="212" class="small">3-of-5 decryption</text></g>
+    <g class="box"><rect x="792" y="168" width="144" height="62" rx="8"/>
+      <text x="864" y="192">Mirrors</text><text x="864" y="212" class="small">replicate the log</text></g>
+
+    <path class="link" d="M174 84 H 208" marker-end="url(#a)"/>
+    <path class="link" d="M174 110 H 208" marker-end="url(#a)"/>
+    <path class="link" d="M378 70 H 400 Q 412 70 412 86 V 90" marker-end="url(#a)"/>
+    <path class="link" d="M378 126 H 400 Q 412 126 412 110 V 106" marker-end="url(#a)"/>
+    <path class="link" d="M566 93 H 600" marker-end="url(#a)"/>
+    <path class="link" d="M754 93 H 788" marker-end="url(#a)"/>
+    <path class="link" d="M864 130 V 164" marker-end="url(#a)"/>
+    <path class="link" d="M788 199 H 758" marker-end="url(#a)"/>
+
+    <g class="lane paper">
+      <rect x="8" y="276" width="944" height="86" rx="10"/>
+      <text x="22" y="298">The paper channel, which stays primary</text>
+    </g>
+    <g class="box"><rect x="212" y="306" width="166" height="44" rx="8"/>
+      <text x="295" y="333">Polling station</text></g>
+    <g class="box strong"><rect x="604" y="306" width="332" height="44" rx="8"/>
+      <text x="770" y="333">An in-person ballot supersedes the digital one</text></g>
+    <path class="link" d="M378 328 H 600" marker-end="url(#a)"/>
+
+    <g class="box out"><rect x="24" y="392" width="230" height="52" rx="8"/>
+      <text x="139" y="414">Published record</text><text x="139" y="432" class="small">evidence anyone may keep</text></g>
+    <g class="box out"><rect x="286" y="392" width="300" height="52" rx="8"/>
+      <text x="436" y="414">Two independent verifiers</text><text x="436" y="432" class="small">check the proofs, not our code</text></g>
+    <g class="box out"><rect x="618" y="392" width="318" height="52" rx="8"/>
+      <text x="777" y="414">Anyone re-runs the count</text><text x="777" y="432" class="small">public arithmetic, no keys</text></g>
+    <path class="link" d="M254 418 H 282" marker-end="url(#a)"/>
+    <path class="link" d="M586 418 H 614" marker-end="url(#a)"/>
+    <path class="link dashed" d="M864 234 V 300 M864 352 V 388" marker-end="url(#a)"/>
+  </svg>
+  <figcaption>Identity and eligibility are two facts from two authorities, and neither of them ever
+  touches a ballot. The issuer blind-signs the credential, so it cannot connect a voter to the
+  credential it issued them.</figcaption>
+  </figure>
+
+  <h3>The four properties that do the work</h3>
+  <dl>
+    <dt>Nobody holds the link</dt>
+    <dd>The identity step proves a live person of voting age and never sees a ballot. A separate
+    register answers eligibility. The credential is a key pair whose public half is
+    <strong>blind-signed</strong> (RFC 9474), so the issuer cannot connect a voter to the credential
+    it issued. The ballot carries the credential and nothing about the person.</dd>
+
+    <dt>The record is evidence, not a claim</dt>
+    <dd>Ballots are encrypted and tallied homomorphically; the tally is decrypted by
+    <strong>three of five guardians</strong>, no one of whom can decrypt anything alone. The published
+    record carries the proofs, so the count can be checked by someone who trusts nobody involved.</dd>
+
+    <dt>The log can be caught lying</dt>
+    <dd>Submissions enter an append-only Merkle log in the shape of Certificate Transparency.
+    Independent <strong>witnesses co-sign</strong> each tree head, so a log that shows two different
+    histories to two readers is detectable rather than deniable. <strong>Mirrors</strong> replicate it,
+    and a client can check its own receipt without downloading everything &mdash; though on the web
+    client chosen in November 2026, the code doing that checking is served by us, which is stated
+    plainly below rather than left to be noticed.</dd>
+
+    <dt>Nobody has to trust the counter</dt>
+    <dd>Turning published counts into seats is ordinary arithmetic with no cryptography in it. Our
+    implementation reproduces two real Latvian elections from the official published figures &mdash;
+    2022 candidate by candidate, and 2026 to the seat.</dd>
+  </dl>
+</section>
+
+<section id="roles">
+  <h2>The roles, and why they are separate</h2>
+  <p>A role is a process with one job and its own credentials. They are separate so that compromising
+  one does not yield the thing the design protects: no single role can both learn who a voter is and
+  see what they voted.</p>
+  <table>
+    <caption>Process roles and what each one is trusted with</caption>
+    <thead><tr><th scope="col">Role</th><th scope="col">Does</th><th scope="col">Must never</th></tr></thead>
+    <tbody>
+      <tr><td>Identity</td><td>Proves a live person of voting age, through eParaksts or an EU Digital Identity Wallet</td><td>See a ballot, or decide eligibility</td></tr>
+      <tr><td>Register</td><td>Answers whether a person may vote in this election, and marks that they were served</td><td>See a ballot, or learn a credential</td></tr>
+      <tr><td>Issuer</td><td>Blind-signs the voter's credential, one per voter per election</td><td>Learn which credential it signed</td></tr>
+      <tr><td>Gate</td><td>Admits a submission if its credential is validly signed and unspent</td><td>Learn who holds the credential</td></tr>
+      <tr><td>Log</td><td>Appends every admitted submission to a verifiable, append-only history</td><td>Reorder, drop or rewrite an entry undetectably</td></tr>
+      <tr><td>Witnesses</td><td>Independently co-sign the log's tree heads, making a split view detectable</td><td>Share an operator with the log</td></tr>
+      <tr><td>Mirrors</td><td>Replicate the log so a reader need not ask its operator</td><td>Be the only copy of anything</td></tr>
+      <tr><td>Guardians</td><td>Hold decryption shares; three of five decrypt the tally</td><td>Decrypt a single ballot</td></tr>
+      <tr><td>Publisher</td><td>Publishes the record and the counts as addressable, checkable bytes</td><td>Publish a figure the record does not support</td></tr>
+      <tr><td>Verifier</td><td>Checks the record's proofs against a written specification</td><td>Be the only verifier</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="generic">
+  <h2>Where this can be used &mdash; the mechanism is generic, Latvia is one profile</h2>
+
+  <p>Nothing in the mechanism is Latvian. The cryptography, the record, the transparency log, the
+  witnesses, the ballot's proofs and the phase boundary are specified without reference to any
+  country, and the separation is <em>counted</em> rather than claimed: of the five normative
+  specifications, four name a country between zero and three times, and the fifth &mdash; the
+  verification fact &mdash; named one about fourteen times until it was rewritten. A reader in another
+  member state can now implement all five from the documents alone.</p>
+
+  <p>That fifth one is worth saying plainly, because it is the honest version of this claim. A
+  <em>fact</em> is something an organisation signs, so the signing organisation had been written into
+  its specification without anybody noticing. Finding it took counting the mentions. It is now
+  specified by role &mdash; <em>the collecting authority</em> &mdash; and a machine check refuses any
+  national name in the generic set, so the next one cannot be missed the same way.</p>
+
+  <h3>What a country has to supply</h3>
+
+  <p>The mechanism was always assuming these; what is new is that they are written down as
+  assumptions, each with <em>what breaks without it</em>:</p>
+
+  <ul>
+    <li>an identity means, and an eligibility register that answers a question rather than being
+    copied;</li>
+    <li>a participation mark, a franchise document, and a rule for when a paper ballot supersedes a
+    digital one;</li>
+    <li>a retention rule, an anonymity floor below which a result is withheld, and an allocation of
+    who is the controller of what;</li>
+    <li>an electoral-system shape &mdash; the published sample parameter sets are labelled by shape
+    and never by country, and the verifier is run over four of them: plurality, referendum, closed
+    list and approval;</li>
+    <li>witnesses and guardians who do not share an operator, permission to publish the record, and a
+    procurement route.</li>
+  </ul>
+
+  <p>A jurisdiction that cannot supply one of them needs to know that before it procures anything,
+  which is why each is stated as a failure rather than as a risk.</p>
+
+  <h3>Latvia is the worked example, and it is a profile rather than the design</h3>
+
+  <p>This project was built against one country's election, and that is a strength as long as it is
+  not mistaken for the design. The Latvian answers &mdash; which authority collects and compares the
+  results, which trust services the national list grants, how digital counts combine with in-person
+  ones per constituency &mdash; live in a profile that <strong>restates none of the format</strong>. A
+  copy drifts, and the disagreement would be found by whoever implemented from the wrong one.</p>
+
+  <p class="note">The limitations are published with the generic specification rather than left to be
+  discovered: the first facts any deployment produces attest to its own work and are nearly worthless;
+  counting agreeing facts does not establish that their signers are independent; a complete set of
+  agreeing facts is still consistent with a total result nobody has checked, because a total combines
+  channels no fact mentions; and the qualified-signature path this design relies on is established on
+  paper and has never been executed here. Seven such items are gathered in one place, because a reader
+  deciding whether to implement a format should not have to assemble the case against it from six
+  sections.</p>
+</section>
+
+<section id="state">
+  <h2>What exists, and what does not</h2>
+  <p>This section is the point of the page. A prototype that described only its strengths would be
+  making the kind of claim this project exists to refuse.</p>
+  <h3>Built and checked</h3>
+  <ul>
+    <li>An election record in the ElectionGuard&nbsp;1.91 shape that <strong>two independent
+    third-party verifiers accept</strong>.</li>
+    <li>A reconstructed <strong>specification of 1.91</strong> &mdash; a version for which no
+    specification was ever published, though two independent verifiers target it.</li>
+    <li>A transparency log, witness co-signing, mirrors, and a client receipt check.</li>
+    <li>Blind-signed single-use credentials, and an identity layer that reads real EU Digital Identity
+    Wallet presentations.</li>
+    <li>The public arithmetic from published counts to an ordered list of candidates, reproducing two
+    real elections.</li>
+    <li>A staged whole-chain rehearsal on one host: <strong>71,819 checks, 0 failures</strong> across
+    twenty-one processes, most recently on 3 December 2026.</li>
+  </ul>
+  <h3>Not built, not proven, or deliberately not claimed</h3>
+  <ul>
+    <li><strong>There is no voting client yet.</strong> The largest unbuilt piece is the client.
+    The design was chosen in November 2026 &mdash; a web page &mdash; and its cryptographic core is
+    built and cross-checked, but nothing sends a ballot anywhere.</li>
+    <li><strong>No real voter has ever used this.</strong> Every run so far is simulated or synthetic,
+    and no result from a simulated run is reported as evidence.</li>
+    <li><strong>One host is not a deployment.</strong> The rehearsal demonstrates nothing about
+    isolation, resilience or custody: one operator, one machine, five guardians who are five
+    directories.</li>
+    <li><strong>No election authority has adopted, endorsed or reviewed this.</strong></li>
+    <li><strong>Published ciphertexts outlive their assumptions.</strong> 4096 bits buys years, not a
+    lifetime, and publication is irreversible. That limit is published rather than hidden.</li>
+    <li><strong>It buys no coercion resistance</strong>, which needs an untappable channel and a
+    trusted device. Neither exists here.</li>
+  </ul>
+  <h3>How this was built</h3>
+  <p><strong>This project is about 95&nbsp;% AI-built.</strong> It is said here, in our own words,
+  because a reader deciding whether to trust an election system is entitled to know how it was made
+  &mdash; and because a fact like this one is worse when it is discovered than when it is stated.</p>
+  <p>The share is the author's own estimate; nothing measures a proportion of lines. What is
+  measurable is narrower and checkable by anyone who clones the repository: <strong>every commit in
+  its history carries a co-authorship trailer naming the model</strong>, so every commit was made in
+  an AI-assisted session. <strong>The decisions are the author's</strong> &mdash; each one is recorded
+  with his own words and its date, which is why this project can say <em>95&nbsp;% built by AI</em>
+  and <em>designed by its author</em> in the same sentence.</p>
+  <p><strong>A reader is entitled to discount this, and nothing here asks for the benefit of the
+  doubt.</strong> The answer to how it was written is not an assurance but the rest of this section:
+  a record two independent third-party verifiers accept, arithmetic that reproduces two real
+  elections, three independent counts required to agree before any result is declared, and the
+  project's own rule that only surviving an outside attempt would be proof.</p>
+</section>
+
+<section id="designs">
+  <h2>Two designs for the voter's side</h2>
+  <p>Everything above is shared between them: the record, the log, the witnesses, the mirrors, the
+  guardians, the published evidence and the arithmetic. <strong>Ten of the thirteen process roles are
+  identical.</strong> What differs is where the ballot is formed and where the credential lives.</p>
+  <dl>
+    <dt>An installed application &mdash; parked</dt>
+    <dd>One device, with the credential key held in hardware that cannot export it. The stronger
+    integrity story, and the one that needs an application built and distributed for each platform.
+    Parked in November 2026, not abandoned: every question specific to it was answered first.</dd>
+
+    <dt>A web page, with authentication on the phone</dt>
+    <dd>The ballot is formed in a browser on any platform, and identity comes from the national
+    eID application the voter already has. No application to install &mdash; and the honest cost is
+    that the code forming the ballot is delivered afresh on every visit, so <strong>a voter cannot
+    verify what ran</strong>. The remedy in both designs is the same: the paper ballot supersedes.</dd>
+  </dl>
+  <p class="note">The web page is the design being built, chosen in November 2026 for one reason:
+  every phone has a browser, and an installed application reaches fewer voters. The cost is named
+  above and is not a footnote &mdash; a voter cannot verify what code ran. Each design answers seven
+  questions differently, and the differences are written down rather than smoothed over.</p>
+</section>
+
+<section id="reusable">
+  <h2>Parts that are useful outside an election</h2>
+  <p>Some of this work stands alone, and is the part most likely to be useful to somebody else
+  first.</p>
+  <ul>
+    <li><strong>A specification for ElectionGuard 1.91</strong> &mdash; a version two independent
+    verifiers target and for which no specification was ever published. We wrote one, with each clause
+    attributed to the source it was reconstructed from.</li>
+    <li><strong>Conformance test vectors</strong>, including proof vectors, cross-checked between two
+    independent implementations of the same arithmetic.</li>
+    <li><strong>An EU Digital Identity Wallet reader</strong> &mdash; verification of SD-JWT VC
+    presentations with holder key binding, on a platform runtime with no dependencies. It enforces
+    minimal disclosure: it refuses a presentation carrying any attribute beyond those declared, which
+    is what the Regulation requires of a relying party rather than merely permits. Tested against the
+    specification's own published example and against a real wallet credential.</li>
+    <li><strong>A transparency log, its witnesses and its mirrors</strong> &mdash; an RFC 6962 Merkle
+    log with a fixed 49-byte signed head, detection of a log that signs two different trees of one
+    size, a co-signing witness quorum, and a two-tier mirror in which the tier that answers a voter's
+    receipt holds hashes rather than ballots. Plain Java, no dependencies, no build tool, and the
+    verifier shares no code with the prover &mdash; a verifier that borrowed the prover's arithmetic
+    could not catch the prover's mistakes. <em>One unit, not three: the witnesses and the mirrors are
+    written against the log and do not build without it.</em></li>
+    <li><strong>The public arithmetic of two real parliamentary elections</strong> &mdash; from
+    published counts to the whole list of candidates in the order the count ranks them, with no
+    cryptography in it at all. It reproduces the 2022 result candidate by candidate for all 1,829
+    candidates, and the 2026 result to the seat. <em>It is the only part of this work validated
+    against data nobody here produced</em>, which is why it is listed even though it is written to one
+    country's statute.</li>
+  </ul>
+  <p>The list is deliberately complete rather than short. Somebody studying this will be looking for
+  the one piece they need, and a structured list lets them decide what deserves their attention
+  instead of being decided for.</p>
+  <p class="note">What the wallet reader does not do, stated because an offer that omits it would be
+  the kind of claim this project refuses: no ISO mdoc format, no proximity flows, no trust-list
+  resolution, and <strong>no credential status or revocation checking</strong>. It is not a registered
+  relying party, and nothing here is certified, conformant or approved under any scheme.</p>
+  <p class="note">And on the log: witnessed transparency logs are not a new idea and this one is not
+  presented as one. A reader who knows the field will think of <code>sigsum</code>, and they would be
+  close to right. What is worth reading here is the two-tier mirror and the receipt check that goes
+  with it, because the ratio between what the two tiers hold is about four hundred thousand to
+  one.</p>
+</section>
+
+<section id="artifacts">
+  <h2>Deliverables</h2>
+  <p>Each role ships as its own deliverable, built from a tagged source revision so that what was
+  deployed can be rebuilt exactly. One release train: every role carries the same
+  version, because they are only ever deployed together. The version is this project&rsquo;s own &mdash;
+  the election records these deliverables produce and check are in the
+  <strong>ElectionGuard&nbsp;1.91 shape</strong>, which is a statement about the format rather than a
+  digit in our version number.</p>
+  <table>
+    <caption>Initial release</caption>
+    <thead><tr><th scope="col">Deliverable</th><th scope="col">Version</th><th scope="col">Contains</th></tr></thead>
+    <tbody>
+      <tr><td>identity</td><td>1.2.0</td><td>the identity service and the wallet reader</td></tr>
+      <tr><td>register</td><td>1.2.0</td><td>the eligibility service and its schema</td></tr>
+      <tr><td>issuer</td><td>1.2.0</td><td>blind signing, admission, revocation</td></tr>
+      <tr><td>log</td><td>1.2.0</td><td>the append-only log and its proofs</td></tr>
+      <tr><td>witness</td><td>1.2.0</td><td>co-signing and drift evidence</td></tr>
+      <tr><td>mirror</td><td>1.2.0</td><td>replication and the receipt check</td></tr>
+      <tr><td>guardians</td><td>1.2.0</td><td>the key ceremony and threshold decryption</td></tr>
+      <tr><td>publisher</td><td>1.2.0</td><td>record publication and content addressing</td></tr>
+      <tr><td>verifier</td><td>1.2.0</td><td>the independent verifier and the specification</td></tr>
+      <tr><td>count</td><td>1.2.0</td><td>the public arithmetic, no keys</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The version names the record format these deliverables produce and check. When the
+  record moves to a later ElectionGuard version, the release train moves with it.</p>
+</section>
+
+<section id="terms">
+  <h2>Licence, names and what this page is not</h2>
+  <p>The open half is licensed under the <strong>Apache License 2.0</strong>, which includes an express
+  patent grant from every contributor. Inbound dependencies are MIT-licensed, and MIT grants no patent
+  licence &mdash; so what we received settles copyright and nothing about patents.</p>
+  <p class="small">ElectionGuard is a trademark of Microsoft Corporation. This project is not
+  affiliated with, endorsed by, or supported by Microsoft. eParaksts is a service of LVRTC and this
+  project has no agreement with LVRTC. The EU Digital Identity Wallet is a European Union framework;
+  nothing here is certified, conformant or registered under it. Saeima and CVK are named only to
+  describe which elections the system is built for, and neither has any involvement in it.</p>
+  <p class="small">No patent search has been performed that could be called a clearance, and nothing
+  on this page is a freedom-to-operate opinion, legal advice, or a security assurance. The record is
+  accepted by two independent verifier programs; it is not &ldquo;verified against a
+  specification&rdquo;, which would be a different and unsupported claim.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>Copyright &copy; 2026. Built in the open, published under the Apache License 2.0.</p>
+  <p class="small">This page loads no scripts, no fonts and no resources from any other host. Nothing
+  about your visit is sent anywhere else.</p>
+</footer>
+</body>
+</html>
