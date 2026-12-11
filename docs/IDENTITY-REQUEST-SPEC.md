@@ -142,7 +142,11 @@ enforcing one credential per voter:
 - the relying party keeps a **spent list** keyed on something stable about the attestation — which
   reintroduces an identifier-shaped object and MUST be designed rather than assumed.
 
-**This is question 17's business and it is open.**
+**This is question 17's business, and its wallet half was DECIDED on 2026-12-11 as the architecture
+above — the register issues, and it marks participation AT ISSUANCE**, which is the second of the
+three remedies listed here and the one question 17's own design already used. **Until a register
+agrees to issue, this path still MUST NOT be described as enforcing one credential per voter**: what
+changed is which remedy is chosen, not that one is in force.
 
 ## 8. What an implementation of this document may NOT claim
 
@@ -157,7 +161,9 @@ run is not a wallet integration.**
   to a separate proof-of-age attestation; **which instrument removed it was not established.**
   `Request.AGE_CLAIM` is the single place a correction lands.
 - **Latvia's relying-party registrar** is unnamed.
-- **Question 17**, as above and in §3.
+- ~~**Question 17**, as above and in §3.~~ **DECIDED 2026-12-11**: the register issues the
+  attestation and marks at issuance. **What stays open is nobody's to decide here** — whether a
+  register will do it.
 - **No conformance vectors are published BY us for this document** — though the implementation is no
   longer checked only against itself. **Amended 2026-11-21**: it verifies RFC 9901's published example
   against RFC 9901 Appendix A.5's key, and **a real EUDI PID against its pinned `x5c` certificate.**

@@ -170,6 +170,28 @@ person owns, and the option of adding EUPL-1.2 for a public tender exists only w
 with no permission from anybody. Closing contributions is about what comes **in**, not what goes
 **out**.
 
+## 6. Getting in touch, and why the issue tracker is closed
+
+**Issues, discussions and pull requests are all closed on this repository**, and §5 says why patches
+are not accepted: a single author keeps the licensing arrangement coherent, and the reconstruction's
+value depends on its provenance being one person's. **That is a decision about what comes IN. It was
+never meant to mean there is no way to reach us, and with the tracker closed a reader had no route
+at all — which was an accident rather than a policy.**
+
+| what | where |
+|---|---|
+| **anything at all** — a question, a correction, an interest in using this, a conversation about implementing the specification | **`info@godigi.vote`** |
+| **a defect in the code, the specification or the signatures**, or anything you would rather not say in public first | **`security@godigi.vote`**, which is also the release key's identity, and `/.well-known/security.txt` on `godigi.vote` |
+
+**A correction is welcome even though a patch is not.** If a clause of `verifier/SPEC-1.91.md` is
+wrong, or a vector disagrees with your implementation, **that is the most useful mail this project
+can receive** — the document's whole claim is that a third party can build a verifier from it, and
+only a third party can test that claim.
+
+**We answer as a company rather than as a project**, and we will say plainly when we do not know
+something. Nothing here is a support commitment: this is a prototype, no real voter has ever used
+it, and §4 is the list of what it is not.
+
 ---
 
 *ElectionGuard is a trademark of Microsoft Corporation. This project is not affiliated with,
