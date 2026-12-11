@@ -1,0 +1,14 @@
+# RFC 9116. Reports about the code, the specifications or this site.
+#
+# NOTHING HERE IS DEPLOYED. There is no production system, no real voters and no
+# live election behind this domain -- so a report is about published source and
+# published documents rather than about a running service. That is stated here
+# because a researcher is entitled to know what they are looking at before they
+# spend an hour on it.
+#
+# The code is https://github.com/godigi-vote/verifier, Apache-2.0.
+
+Contact: mailto:security@godigi.vote
+Expires: 2027-12-11T00:00:00.000Z
+Preferred-Languages: en, lv
+Canonical: https://godigi.vote/.well-known/security.txt

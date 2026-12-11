@@ -18,8 +18,19 @@ javac -Xlint:all -d out $(find ../tally/src ../record/check src -name '*.java')
 # DEMONSTRATION figures for the demonstration record -- not a legal
 # apportionment, and not read from the record, because seats and thresholds are
 # the law's and a verifier is not entitled to aggregation.
-java -cp out lks.evote.count.Count \
-    "${1:-../record/out/record}" "${2:-5}" "${3:-0.05}"
+# AND THE SHAPED FORM IS PASSED THROUGH UNCHANGED -- 2026-12-11. Count.java has
+# taken `<record> --shape=...` since question 63 and this script could not reach
+# it, so every caller of the script was pinned to the open-list form -- which is
+# how roles/verifier/run.sh came to run an open-list count over any record it was
+# given. The positional form below is untouched, which is the same promise
+# Count.java makes about it.
+case "${2:-}" in
+    --*)
+        java -cp out lks.evote.count.Count "$@" ;;
+    *)
+        java -cp out lks.evote.count.Count \
+            "${1:-../record/out/record}" "${2:-5}" "${3:-0.05}" ;;
+esac
 
 # ---- the other four ballot shapes -- question 63, 2026-11-29 ---------------
 # THE SAMPLE SETS, COUNTED, if ../record/samples.sh has run. Each shape's

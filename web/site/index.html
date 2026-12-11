@@ -4,21 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
-<title>A digital voting channel for a paper election</title>
-<meta name="description" content="A prototype digital voting channel added to a paper election: an encrypted election record two independent verifiers accept, a transparency log with witnesses, and blind-signed single-use credentials.">
+<title>Digital voting that complements paper voting</title>
+<meta name="description" content="A digital voting system built on modern cryptography, designed to complement paper voting rather than replace it: every step leaves a proof anyone can check, and an in-person paper ballot always supersedes a digital one.">
+<link rel="canonical" href="https://godigi.vote/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://godigi.vote/">
+<meta property="og:site_name" content="godigi.vote">
+<meta property="og:title" content="Digital voting that complements paper voting">
+<meta property="og:description" content="Built on modern cryptography, so that every step leaves a proof anyone can check. An in-person paper ballot always supersedes a digital one, and if the digital channel fails completely the paper election proceeds unchanged.">
+<meta property="og:image" content="https://godigi.vote/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Digital voting that complements paper voting: built on modern cryptography, with the paper ballot always superseding the digital one">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <p class="eyebrow">Prototype &middot; not deployed &middot; no real voters</p>
-  <h1>A digital voting channel that does not weaken the paper election it is added to</h1>
-  <p class="lede">An end-to-end verifiable voting channel built for Latvian elections, in which
-  <strong>an in-person paper ballot always supersedes a digital one</strong>. Its encrypted election
+  <h1>Digital voting that complements paper voting</h1>
+  <p class="lede"><strong>Built on modern cryptography, so that every step leaves a proof anyone can
+  check</strong> &mdash; the ballot as it is encrypted, the log that holds it, and the count that
+  comes out. The encrypted
   record is accepted by <strong>two independent third-party verifiers</strong> &mdash; MITRE's and
   Aarhus University's &mdash; written by teams unrelated to this project and to each other.</p>
+  <p class="lede"><strong>The standard it is built to is that adding it must not lower the security
+  the paper election already has.</strong> An in-person paper ballot <strong>always supersedes</strong>
+  a digital one, and if the digital channel fails completely the paper election proceeds unchanged.
+  That is the test a digital channel has to pass before anything else about it matters.</p>
 </header>
 
+<nav class="quick" aria-label="The pages of this site">
+  <ul>
+    <li><a href="index.html" aria-current="page">The project</a></li>
+    <li><a href="law.html">What the law would have to say</a></li>
+    <li><a href="eudi.html">Reading an EU wallet</a></li>
+  </ul>
+</nav>
 <main>
+
+<section id="contents">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#why">Why</a></li>
+    <li><a href="#claim">The claim, stated narrowly on purpose</a></li>
+    <li><a href="#code">Where the code is, and how to check it</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#roles">The roles, and why they are separate</a></li>
+    <li><a href="#generic">Where this can be used</a></li>
+    <li><a href="#state">What exists, and what does not</a></li>
+    <li><a href="#designs">Two designs for the voter&rsquo;s side</a></li>
+    <li><a href="#reusable">Parts that are useful outside an election</a></li>
+    <li><a href="#artifacts">Deliverables</a></li>
+    <li><a href="#terms">Licence, names and what this page is not</a></li>
+  </ul>
+</section>
+
+<section id="why">
+  <h2>Why</h2>
+  <p>The twenty-first century is a digital epoch, and voting is one of the last civic acts still
+  conducted entirely on paper. <strong>So we built the digital version of it</strong> &mdash; and
+  built it so that the paper election it is added to is not weakened by its presence, because that
+  is the part everyone else leaves out.</p>
+  <p><strong>It is built for Europe, and the timing is not ours.</strong> From
+  <strong>24&nbsp;December&nbsp;2026</strong> every EU member state must offer its citizens a digital
+  identity wallet, and from <strong>24&nbsp;December&nbsp;2027</strong> regulated sectors must accept
+  what those wallets present. That is the identity layer a digital voting channel has always lacked:
+  a way to know a voter is a real person of voting age <em>without</em> learning who they are or how
+  they voted. This system reads one.</p>
+  <p><strong>The mechanism names no country.</strong> Five specifications &mdash; the election record,
+  the transparency log, the phase boundary, the verification fact and the cross-list proof &mdash;
+  are written so that a member state can implement all five from the documents alone, with its own
+  law and its own identity provider. One jurisdiction is worked out in full as a profile, and it is
+  a profile rather than the design.</p>
+</section>
 
 <section id="claim">
   <h2>The claim, stated narrowly on purpose</h2>
@@ -27,6 +86,42 @@
   voting stays primary; the paper ballot supersedes the digital one; and that is where a voter whose
   device was tampered with gets a remedy that cryptography alone cannot give them.</p>
   <p>Everything below follows from that one decision.</p>
+</section>
+
+<section id="code">
+  <h2>Where the code is, and how to check it</h2>
+  <p><strong>Published 10 December 2026, Apache&nbsp;2.0.</strong> Two repositories: the election
+  system, its specification and its conformance vector set at
+  <a href="https://github.com/godigi-vote/verifier" rel="noreferrer">github.com/godigi-vote/verifier</a>,
+  and the identity provider used for staged runs at
+  <a href="https://github.com/godigi-vote/epic" rel="noreferrer">github.com/godigi-vote/epic</a>.
+  Plain Java, no build tool, no dependencies.</p>
+
+  <p><strong>Check it rather than trust this page.</strong> Both repositories ship the public half of
+  the signing key beside their own <code>SIGNING.md</code>:</p>
+  <pre>gpg --import signing-key.asc
+git verify-tag v1.2.0
+sha256sum -c PUBLICATION-MANIFEST.sha256</pre>
+  <p>The key is <strong>Ed25519, fingerprint
+  <code>287C B2BB E4C2 F9D1 D335&nbsp; D118 F925 ABD2 C3C5 B781</code></strong>. A signature says
+  <em>who</em>, and <code>gpg</code> will warn that the key is not certified &mdash; which is correct,
+  and the fingerprint above is what answers it.</p>
+
+  <p><strong>For <em>when</em>, there is deliberately no timestamp token.</strong> The date is attested
+  by three parties with no relationship to us:
+  <a href="https://archive.softwareheritage.org/browse/origin/directory/?origin_url=https://github.com/godigi-vote/verifier" rel="noreferrer">Software&nbsp;Heritage</a>,
+  which holds the tree under the content address
+  <code>swh:1:snp:f9f44a3aeb75e437d91ecd681f972a40655684a3</code>, an
+  <a href="https://web.archive.org/web/20261210212104/https://github.com/godigi-vote/verifier" rel="noreferrer">archive.org</a>
+  snapshot taken the same minute, and a
+  <a href="https://doi.org/10.5281/zenodo.25071989" rel="noreferrer">Zenodo deposit</a>.</p>
+
+  <p><strong>To cite it:</strong> <code>10.5281/zenodo.25071989</code> &mdash; the concept DOI, which
+  always resolves to the newest version.</p>
+
+  <p class="small">Every link on this page is <code>rel="noreferrer"</code> and nothing on it is
+  fetched from anywhere: no scripts, no fonts, no analytics, no third-party requests of any kind.
+  Following a link is your decision and not ours.</p>
 </section>
 
 <section id="how">
@@ -200,6 +295,14 @@
   ones per constituency &mdash; live in a profile that <strong>restates none of the format</strong>. A
   copy drifts, and the disagreement would be found by whoever implemented from the wrong one.</p>
 
+  <p><strong>And one country&rsquo;s law has been read at first hand, which is how the profile was
+  written.</strong> Latvia already has a lawful electronic voting channel &mdash; for local
+  referendums, with an internet polling station commission and a paper ballot that supersedes a
+  digital one &mdash; and the statute leaves open the part that makes such a channel checkable by
+  anybody outside the commission. <a href="law.html">What the law would have to say</a> is that
+  reading: twelve points, each with the article it comes from and the smallest change that would
+  close it. <strong>It is a reading rather than legal advice, and this project has no lawyer.</strong></p>
+
   <p class="note">The limitations are published with the generic specification rather than left to be
   discovered: the first facts any deployment produces attest to its own work and are nearly worthless;
   counting agreeing facts does not establish that their signers are independent; a complete set of
@@ -230,9 +333,20 @@
   </ul>
   <h3>Not built, not proven, or deliberately not claimed</h3>
   <ul>
-    <li><strong>There is no voting client yet.</strong> The largest unbuilt piece is the client.
-    The design was chosen in November 2026 &mdash; a web page &mdash; and its cryptographic core is
-    built and cross-checked, but nothing sends a ballot anywhere.</li>
+    <li><strong>The client is built as cryptography and not yet as a product.</strong> The design
+    was settled in November 2026 &mdash; <strong>a web page, so a voter installs nothing</strong>
+    &mdash; and its cryptographic core exists and is cross-checked: ballot encryption, the device
+    side of the blind signature, the range and selection proofs, and the receipt check, in about
+    2,100 lines of browser JavaScript with no dependencies.
+    <strong>The identity flow exists and has been driven live</strong> &mdash; a single-use
+    assertion from a stand-in provider, verified against a challenge this system minted and spends,
+    under a key the service was provisioned with, for the election it was provisioned for and within
+    a maximum age; a bare identity code is refused outright. The assertion's device binding is the
+    provider's claim and is not yet checked by the relying party, which is the same thing that will
+    be checked when a national wallet replaces the stand-in.
+    <strong>What is missing is the browser's side of it: nothing sends a credential request or a
+    ballot from the page.</strong> So the voter's surface is decided, its cryptography is built, the
+    service it would talk to is running &mdash; and a voter still cannot cast a vote today.</li>
     <li><strong>No real voter has ever used this.</strong> Every run so far is simulated or synthetic,
     and no result from a simulated run is reported as evidence.</li>
     <li><strong>One host is not a deployment.</strong> The rehearsal demonstrates nothing about
@@ -374,6 +488,9 @@
 </main>
 
 <footer>
+  <p><strong>Contact:</strong> <a href="mailto:info@godigi.vote">info@godigi.vote</a>. Reports about
+  the code, the specifications or this site: <a href="mailto:security@godigi.vote">security@godigi.vote</a>,
+  which is also the identity on the release signing key.</p>
   <p>Copyright &copy; 2026. Built in the open, published under the Apache License 2.0.</p>
   <p class="small">This page loads no scripts, no fonts and no resources from any other host. Nothing
   about your visit is sent anywhere else.</p>

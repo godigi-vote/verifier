@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>What the law would have to say</title>
+<meta name="description" content="Latvia already has a lawful electronic voting channel, for local referendums. A reading of the statutes that says what it leaves open: twelve points, each with the article it comes from and the smallest change that would close it.">
+<link rel="canonical" href="https://godigi.vote/law.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://godigi.vote/law.html">
+<meta property="og:site_name" content="godigi.vote">
+<meta property="og:title" content="Latvia already has lawful electronic voting">
+<meta property="og:description" content="The statute provides for a voting e-service in local referendums. A reading of what it leaves open: twelve points, each with the article it comes from and the smallest change that would close it. Not legal advice.">
+<meta property="og:image" content="https://godigi.vote/share-law.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Latvia already has lawful electronic voting: twelve points the statute leaves open">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="eyebrow">A reading of the statutes &middot; not legal advice &middot; we have no lawyer</p>
+  <h1>Latvia already has lawful electronic voting. The law stops one step short of making it checkable.</h1>
+  <p class="lede">Advance voting on a local referendum question <strong>takes place using a voting
+  e&#8209;service</strong> &mdash; that is the statute&rsquo;s own words, in force since 2024. We read
+  the law expecting to ask for permission, and found that the legislature had already written the
+  mechanism. <strong>So this is not a request to permit electronic voting.</strong> It is a reading of
+  what the statute leaves open, and the smallest set of changes that would close it.</p>
+</header>
+
+<nav class="quick" aria-label="The pages of this site">
+  <ul>
+    <li><a href="index.html">The project</a></li>
+    <li><a href="law.html" aria-current="page">What the law would have to say</a></li>
+    <li><a href="eudi.html">Reading an EU wallet</a></li>
+  </ul>
+</nav>
+<main>
+
+<section id="contents">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#surprise">The surprise: it is already lawful</a></li>
+    <li><a href="#sentence">One sentence currently mandates the weaker design</a></li>
+    <li><a href="#precedent">The precedent is Latvia&rsquo;s own</a></li>
+    <li><a href="#standard">The standard nobody could find</a></li>
+    <li><a href="#station">The polling station cannot see an electronic vote</a></li>
+    <li><a href="#verify">Nobody has the right to verify the count</a></li>
+    <li><a href="#evidence">The evidence must outlive the dispute</a></li>
+    <li><a href="#twelve">All twelve, in one table</a></li>
+    <li><a href="#three">If only three amendments are possible</a></li>
+    <li><a href="#not-asking">What we are not asking for</a></li>
+    <li><a href="#unchecked">What we have not checked</a></li>
+    <li><a href="#what-this-is">What this page is, and what it is not</a></li>
+  </ul>
+  <p class="small">The system this reading comes out of is described on
+  <a href="index.html">the main page</a>, with the code, the specifications and how to check them.</p>
+</section>
+
+<section id="surprise">
+  <h2>The surprise: it is already lawful</h2>
+  <p><em><a href="https://likumi.lv/ta/id/331194" rel="noreferrer">Vietējo pašvaldību referendumu
+  likums</a></em> &mdash; the local referendum law, in force, as amended on 20 June 2024 &mdash;
+  provides for electronic voting. Not as a pilot and not as a proposal: as the statute&rsquo;s own
+  advance-voting mechanism.</p>
+  <ul>
+    <li><strong>Art. 15(1)</strong> &mdash; advance voting on the referendum question takes place
+    <strong>using a voting e&#8209;service</strong>, on the Monday, Tuesday and Wednesday before
+    referendum day, around the clock.</li>
+    <li><strong>Art. 20(1)</strong> &mdash; the Central Election Commission appoints an
+    <strong>internet polling station commission</strong>, which counts the electronic votes in an
+    <strong>open sitting</strong> and signs a counting protocol.</li>
+    <li><strong>Art. 20(5)</strong> &mdash; vote electronically more than once and the
+    <strong>last</strong> one counts. Vote electronically and then in person, and
+    <strong>only the in-person vote counts</strong>.</li>
+    <li><strong>Art. 15(2)</strong> &mdash; with one subject excluded from the electronic channel:
+    dissolution of the council.</li>
+  </ul>
+  <p>We argued for that design from first principles &mdash; re-voting with the last vote counting,
+  and a paper ballot always superseding a digital one &mdash; before we had read the statute.
+  <strong>The legislature got there first.</strong> What follows is therefore about finishing the part
+  it leaves open, and about one sentence whose phrasing has an effect nobody intended.</p>
+</section>
+
+<section id="sentence">
+  <h2>One sentence currently mandates the weaker design</h2>
+  <p><strong>Art. 20(6).</strong> After the number of electronic votes has been established:</p>
+  <blockquote lang="lv"><p>&ldquo;katrs elektroniskais balsojums tiek atdalīts no balsotāja
+  identitātes, anonimizēts&rdquo;</p></blockquote>
+  <p>&mdash; each electronic vote is <strong>separated from the voter&rsquo;s identity and
+  anonymised</strong>.</p>
+  <p>Read it again with the sequence in view. <em>After.</em> Which means that while the count is
+  being established, a link between a voter and their vote <strong>exists</strong>, somebody holds it,
+  and the law instructs them to break it afterwards. That was the only way to write it when it was
+  written; the cryptography that removes the need for the link was not practical then.</p>
+  <p><strong>The difficulty is that the sentence describes an action on a link.</strong> A system in
+  which the link is never formed cannot perform that action, and a strict reading could be taken to
+  require <em>building</em> a link in order to destroy it. As drafted, the statute asks for the design
+  in which somebody, at some moment, can tell who voted for what.</p>
+  <p><strong>What would close it</strong> is an outcome placed in front of the existing sentence,
+  keeping that sentence as the fallback:</p>
+  <blockquote><p>The system shall be constructed so that no participant can attribute a counted
+  electronic vote to a voter. Where the system forms such a link, the link shall be destroyed before
+  the votes are counted, and each electronic vote separated from the voter&rsquo;s identity and
+  anonymised.</p></blockquote>
+  <p>That makes the stronger design lawful <strong>without making the existing one unlawful</strong>,
+  which matters: there is a lawful e&#8209;service in the statute today, and an amendment that
+  stranded it would deserve to fail.</p>
+</section>
+
+<section id="precedent">
+  <h2>The precedent is Latvia&rsquo;s own</h2>
+  <p>This is not a foreign principle being imported. <em><a href="https://likumi.lv/ta/id/35261"
+  rel="noreferrer">Saeimas vēlēšanu likums</a></em> Art. 48.1 already tolerates a temporary,
+  state-held, <strong>voter-attributable</strong> sealed ballot: a vote deposited in advance goes
+  inside a registration envelope bearing the voter&rsquo;s name, and it can be annulled if the voter
+  votes again later. The Commission&rsquo;s own counting instruction then mandates the break
+  <strong>before anything is read</strong> &mdash; inner envelopes into a sealed box verified empty,
+  opened only after every registration envelope has been opened.</p>
+  <p><strong>The permissible architecture, in one line: linkage before reading, never after.</strong>
+  The amendment above generalises that rule rather than replacing it. The only difference in a system
+  built the way ours is, is that the link is never formed in the first place &mdash; which is the case
+  the current wording did not anticipate.</p>
+</section>
+
+<section id="standard">
+  <h2>The standard nobody could find</h2>
+  <p><strong>Art. 15(3)</strong> leaves the security and technical requirements for the voting
+  e&#8209;service to the Cabinet of Ministers &mdash; <strong>and the body that assesses a voting
+  system against them</strong>.</p>
+  <p>We went looking for that regulation: the legal portal, the official gazette, the
+  Commission&rsquo;s own site, the law&rsquo;s related-documents tab, and the draft legislation
+  portal. <strong>We did not find it.</strong> We record that as <em>probably not issued</em> rather
+  than as a failed search, and the honest next step is not an assertion on a web page: somebody should
+  <strong>ask the Commission in writing</strong>, and we have not.</p>
+  <p>If it has not been issued, then today there is no published standard for an electronic voting
+  system to meet and no named body to assess one &mdash; and <strong>that blocks everyone equally</strong>,
+  including the channel the law already authorises.</p>
+  <p><strong>What would close it</strong> is that the regulation be issued, and that its enabling
+  provision require three things of any system: a <strong>published record</strong> sufficient for an
+  independent third party to verify the count; at least one verifier implementation
+  <strong>not controlled by the system&rsquo;s supplier</strong>; and publication of the
+  system&rsquo;s specification.</p>
+  <p class="note">This is the one amendment on this page that is not about us. It binds every future
+  supplier, and it is what makes a bad system identifiable before it is bought rather than after.</p>
+</section>
+
+<section id="station">
+  <h2>The polling station cannot see an electronic vote</h2>
+  <p>Art. 20(5) gives the in-person vote priority. <strong>Nothing says how an electronic ballot is
+  identified for exclusion</strong> when no participant holds a link between voters and votes. Here is
+  the case, because a scenario is read where a mechanism is not:</p>
+  <blockquote><p>A voter votes digitally on the Monday. On referendum day she walks into a polling
+  station <strong>without her phone</strong>. The commission identifies her from her passport, hands
+  her a ballot paper &mdash; <strong>it has no power to do otherwise</strong> &mdash; and she votes.
+  <strong>Both ballots are counted.</strong> Art. 20(5) says only the in-person one should be, and
+  nothing in the system or in the station can tell which electronic ballot was hers.</p></blockquote>
+  <p><strong>The station&rsquo;s own checks do not reach the electronic channel, and that looks
+  deliberate rather than accidental.</strong> Art. 17(2) &mdash; the ballot-issuing provision, in the
+  wording substituted by the very amendment that introduced electronic voting &mdash; has the
+  commission member satisfy himself that the voter <em lang="lv">&ldquo;jau nav nobalsojis pašvaldības
+  referendumā klātienē&rdquo;</em>: has not already voted <strong>in person</strong>. Art. 17(3)
+  provides the only refusal power, and its trigger is a <strong>signature in another
+  precinct&rsquo;s voter list</strong> &mdash; which an electronic voter does not have, by definition.
+  The Commission&rsquo;s instruction reproduces that test and contains no provision on electronic
+  voting at all.</p>
+  <p><strong>And the register does not hold the fact either.</strong>
+  <em><a href="https://likumi.lv/ta/id/83681-veletaju-registra-likums" rel="noreferrer">Vēlētāju
+  reģistra likums</a></em> Art. 6(1)(5) is an exhaustive list of what the voters&rsquo; register holds
+  during voting: the <strong>precinct number</strong> where the voter voted, the date and time, a flag
+  for registration-envelope voting, and a flag for cancelled participation.
+  <strong>There is no electronic-vote field.</strong> The mark is precinct-bound &mdash; it records
+  <em>which station</em>. So a station cannot even observe that an electronic vote exists.</p>
+  <p><strong>What would close it</strong> is three things, and we would rather state the size of the
+  ask than discover it in committee: an <strong>electronic-participation field</strong> in the
+  register; a <strong>station-side provision</strong> in Art. 17(2)&ndash;(3); and the drafting
+  precedent already in Latvian law &mdash; Art. 48.1(5)&ndash;(6) of the Saeima election law, where a
+  voter who deposited a vote <strong>may vote on election day</strong>, the commission holding the
+  deposit annuls its own record, and the earlier ballot becomes invalid at counting.
+  <strong>An express right to re-vote plus a later central invalidation, never a refusal at the
+  door.</strong></p>
+  <h3>The cost of our own amendment, which belongs in the ask</h3>
+  <p>The flag a system like ours can offer without forming a link is <strong>&ldquo;was issued a
+  credential&rdquo;</strong>, not <strong>&ldquo;has cast a ballot&rdquo;</strong>, and the two differ
+  for every voter who took a credential and never used it. <strong>A station refusing a paper ballot
+  on that flag would refuse a voter who may have voted nowhere</strong> &mdash; and she cannot prove
+  non-use, because proving it means naming her credential, which only her own device can do.
+  <strong>Refusing her is worse than the double vote the refusal prevents.</strong></p>
+  <p>So the provision has to be drafted as a <strong>condition rather than a prohibition</strong>: a
+  ballot paper is issued <strong>once the voter has withdrawn her electronic credential</strong>, the
+  withdrawal performed at the station and published as a value carrying no identity. That is
+  satisfiable by a voter who brings her phone or her receipt. <strong>The voter who brings
+  neither is a delivery problem rather than a drafting one</strong> &mdash; a receipt sent to the
+  voter&rsquo;s own official electronic address would close most of it, and whether a natural
+  person&rsquo;s address is mandatory or optional is one of the things we have not established. If it
+  is optional, a residual class of voters remains, and an ask that hides that is not worth
+  making.</p>
+  <p class="note">Three questions here need a lawyer and we are naming them rather than answering
+  them: whether Art. 17(2)&rsquo;s <em lang="lv">klātienē</em> is exhaustive or merely descriptive;
+  whether conditioning the issue of a ballot paper on a voter&rsquo;s act engages
+  <em>Satversme</em> Art. 101; and whether the sentence <em lang="lv">&ldquo;katrs drīkst balsot tikai
+  vienu reizi&rdquo;</em> &mdash; present in both election laws and <strong>absent from the referendum
+  law</strong> &mdash; carries an implied power. The absence supports the narrow reading, which is the
+  one taken here.</p>
+</section>
+
+<section id="verify">
+  <h2>Nobody has the right to verify the count</h2>
+  <p>The internet commission counts in an <strong>open sitting</strong> and signs a protocol
+  (Art. 20(1)), and Art. 20(6) requires the anonymisation &mdash; and the statute says nothing about
+  how anyone other than the commission could <strong>check that any of it happened</strong>.</p>
+  <p><strong>An open sitting of a cryptographic count conveys nothing to an observer.</strong> Watching
+  a correct computation and watching an incorrect one look identical. What the public receives is a
+  protocol &mdash; an assertion &mdash; where this technology can give them evidence instead.</p>
+  <p><strong>What would close it:</strong> require publication of the complete cryptographic record;
+  grant <strong>any person</strong> the right to verify it and to publish the result of their
+  verification; and require the commission to publish which verifier software it used and what that
+  software said.</p>
+  <p class="note">Verifiability that nobody has the right to exercise is decoration. And the asymmetry
+  is worth stating plainly: <strong>this amendment costs the state nothing and transfers no risk to
+  it</strong>, because publishing evidence creates no new secret to protect.</p>
+</section>
+
+<section id="evidence">
+  <h2>The evidence must outlive the dispute</h2>
+  <p>Paper ballots are destroyed shortly after an election is finalised, and voters&rsquo; register
+  data is deleted on the 30th day after the appeal deadline (<em>Vēlētāju reģistra likums</em>
+  Art. 20).</p>
+  <p>A voter&rsquo;s receipt can only be adjudicated <strong>against the published record</strong>.
+  Delete the record and the receipt still verifies its own signature while there is nothing left to
+  check it against &mdash; so the complaint cannot be heard, however well-founded.</p>
+  <p><strong>What would close it:</strong> a statutory retention period for the published electronic
+  record that <strong>exceeds every period in which a complaint can be brought</strong> &mdash; we
+  propose one year &mdash; with publication of the ciphertexts and the proofs expressly lawful.</p>
+  <p class="note">One thing the statute should not pretend: <strong>deleting the state&rsquo;s copy
+  does not delete a published record.</strong> Retention is a policy about the state&rsquo;s own copy,
+  not a secrecy mechanism, and an explanatory note should say so rather than leave anyone believing
+  otherwise.</p>
+</section>
+
+<section id="twelve">
+  <h2>All twelve, in one table</h2>
+  <p>Each row is a statute read at first hand. Articles without a law named belong to the local
+  referendum law.</p>
+  <table>
+    <caption>Twelve points, what the law provides today, and what we ask</caption>
+    <thead><tr><th scope="col">#</th><th scope="col">Where the law stops</th><th scope="col">What we ask for</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>No electronic ballot casting in the elections that matter. The e&#8209;service is for local referendums only, and June 2025&rsquo;s electronic component in the municipal elections was the voter <em>list</em>, not a ballot</td><td>Authorise an <strong>additive, advance-only</strong> channel in the <a href="https://likumi.lv/ta/id/35261" rel="noreferrer">Saeima</a> and <a href="https://likumi.lv/ta/id/57839" rel="noreferrer">council</a> election laws &mdash; open before in-person voting, closed before polling stations open, with a paper ballot superseding a digital one. A transplant of text that already exists</td></tr>
+      <tr><td>2</td><td>Art. 15(3) leaves the standard and the assessor to the Cabinet; we could not find the regulation</td><td>Issue it, and require published records, an independent verifier and a published specification. <strong>The highest-value item here</strong></td></tr>
+      <tr><td>3</td><td>Art. 20(6) describes breaking a link that exists, so the better design is the one the wording does not fit</td><td>Restate it as an outcome, keeping the present sentence as the fallback</td></tr>
+      <tr><td>4</td><td>Art. 20(5) gives the in-person vote priority with no mechanism; Art. 17(2)&ndash;(3) and the register cannot see an electronic vote at all</td><td>An electronic-participation field, a station-side condition, and the Art. 48.1(5)&ndash;(6) pattern. <strong>The one place our design needs the statute&rsquo;s help</strong></td></tr>
+      <tr><td>5</td><td>No concept of an eligibility credential that is not an identity. A full-text search of five statutes found no pseudonymous voter identifier; <em lang="lv">vēlētāja kods</em> <em>is</em> the personal identity code</td><td>Define a <strong>single-use electronic voting credential</strong>: issued only on proof of entitlement, carrying no identity, valid for one election, and sufficient on its own for a ballot to be counted</td></tr>
+      <tr><td>6</td><td>An open sitting and a signed protocol, and no right for anyone else to check</td><td>Publish the record; grant any person the right to verify and to publish the result</td></tr>
+      <tr><td>7</td><td>Retention rules delete the evidence while disputes can still be brought</td><td>A retention period that outlasts every complaint window; publication of ciphertexts and proofs expressly lawful</td></tr>
+      <tr><td>8</td><td>The only known defence against a compromised voter device &mdash; demanding that the device open a ballot, which is then published and never counted &mdash; has no statutory recognition. <em>Krimināllikums</em> Art. 92 punishes violating ballot secrecy, and nothing contemplates a deliberately opened ballot</td><td>Provide that a voter may challenge a ballot before casting; that a challenged ballot is opened, published and <strong>never counted</strong>; and that this is not a breach of secrecy. <strong>Paired with a prohibition</strong> on opening a ballot that <em>was</em> counted, or it becomes a receipt a coercer can demand</td></tr>
+      <tr><td>9</td><td>Nothing provides for independent witnesses to the published record</td><td>Permit or require witnesses to co-sign the record&rsquo;s head, and say who may serve: parties that are not the operator and do not share an operator with it</td></tr>
+      <tr><td>10</td><td>Art. 20(4) sequences the <em>count</em>, and nothing addresses publication of partial digital figures during the digital window</td><td><strong>Prohibit</strong> publishing any digital result before every channel has closed; <strong>require</strong> publishing the encrypted ballots and their proofs when the digital window closes &mdash; which is what leaves a voter time to use the paper remedy</td></tr>
+      <tr><td>11</td><td>Art. 22 carries a <em>participation</em> floor for the referendum to be valid, and no <em>anonymity</em> floor for the electronic channel. Where eleven people vote electronically and nine choose the same option, the published tally is every individual&rsquo;s ballot, by arithmetic</td><td>The channel does not open where the expected number of electronic ballots cannot meet a published floor, and every published tally states the size of the set it was drawn from. The binding constraint is uptake rather than population: the smallest municipality has 2,544 registered voters</td></tr>
+      <tr><td>12</td><td>Art. 20(5) <em>implies</em> the voter&rsquo;s remedy without granting it</td><td>State that a voter who voted electronically retains an unconditional right to vote in person, and that the channel closes early enough for that right to be exercisable after the electronic ballots are published</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="three">
+  <h2>If only three amendments are possible</h2>
+  <p>In this order, and the order is itself an argument.</p>
+  <ol>
+    <li><strong>The verifiability requirement</strong> in the enabling provision for the Cabinet
+    regulation (point 2). It binds every supplier rather than this project, and it is what makes a bad
+    system identifiable.</li>
+    <li><strong>Phrase the secrecy requirement as an outcome</strong> (point 3). One sentence, and
+    without it the statute asks for a design weaker than the one now available.</li>
+    <li><strong>Publish the record and grant the right to verify it</strong> (point 6). It costs the
+    state nothing, creates no new secret, and converts an assertion into evidence.</li>
+  </ol>
+  <p><strong>The channel itself can wait</strong>, which is counter-intuitive and deliberate. A
+  channel authorised before those three exist would be built to the weaker model, and
+  <strong>that is harder to undo than to delay</strong>.</p>
+</section>
+
+<section id="not-asking">
+  <h2>What we are not asking for</h2>
+  <p><strong>Not</strong> permission to run an election. <strong>Not</strong> a procurement.
+  <strong>Not</strong> a pilot with public money. <strong>Not</strong> a replacement for paper
+  voting.</p>
+  <p>Our claim is deliberately narrow, and it is the only one the work supports: <strong>that a
+  digital channel can be added to a paper election without making it less secure than it already
+  is</strong>. If the digital channel fails completely, the paper election proceeds unchanged. That is
+  not true of a system that replaces paper, and it is the whole reason for building this one the way
+  it is built.</p>
+  <p>Two problems are <strong>unsolved</strong> here and in the published research, and we name them
+  rather than leave them to be found: <strong>the voter&rsquo;s own device</strong>, which can lie to
+  the voter about what it encrypted, and <strong>coercion</strong>, where a voter is watched while
+  voting. The paper channel is the answer to both, and it is an answer that works because it does not
+  require anyone to trust the digital one.</p>
+</section>
+
+<section id="unchecked">
+  <h2>What we have not checked</h2>
+  <p>The standard we hold ourselves to is a claim, its primary source, and the quotation it was read
+  from. <strong>These items do not meet it</strong>, and a wrong article number in front of a
+  committee ends the conversation:</p>
+  <ul>
+    <li><strong>The exact articles to amend</strong> in the Saeima and council election laws for the
+    additive channel. The referendum law&rsquo;s text is established; the target provisions in the
+    other two are not.</li>
+    <li><strong>Whether the Art. 15(3) regulation exists.</strong> Recorded as <em>probably not
+    issued</em> after five searches. Nobody has asked in writing, and until somebody does, that is
+    where it stands.</li>
+    <li><strong>The paper-ballot destruction rule and its exact period.</strong> Cited here as
+    &ldquo;shortly after the election is finalised&rdquo; from our own earlier reading. The provision
+    itself has not been pinned down.</li>
+    <li><strong>The German Federal Constitutional Court&rsquo;s 2009 voting-machine judgment</strong>
+    (2 BvC 3/07) on the public nature of elections, read at first hand. It is the most serious
+    objection to any system of this kind, we hold only a secrecy quotation from the same court, and
+    <strong>this is the most important source missing from this reading</strong>.</li>
+    <li><strong>Whether publishing ciphertexts of ballots engages data-protection law</strong>, and on
+    which basis.</li>
+    <li><strong>Whether a Cabinet regulation could carry the verifiability requirement at all</strong>,
+    or whether it has to sit in the statute&rsquo;s enabling provision to bind.</li>
+    <li><strong>Who in Latvia could serve as a conformity assessor</strong> for a cryptographic voting
+    system. If the answer is nobody, point 2 needs a route to create one.</li>
+  </ul>
+</section>
+
+<section id="what-this-is">
+  <h2>What this page is, and what it is not</h2>
+  <p><strong>It is a reading of statutes, written by the people who built the system, in order to
+  say what the system needs.</strong> Every statement about current law above rests on a statute read
+  at first hand, and the Latvian wording is reproduced where the wording is the point. The four laws
+  are linked above, so a reader can disagree with us from the source rather than from our
+  summary.</p>
+  <p><strong>It is not legal advice, and this project has no lawyer.</strong> Nobody should rely on it
+  for anything, and the questions that need a lawyer are marked as such rather than answered. If a
+  reading here is wrong, the source is one click away and <strong>we would rather be corrected</strong>
+  &mdash; <a href="mailto:info@godigi.vote">info@godigi.vote</a>.</p>
+  <p class="small">The Central Election Commission, the Saeima and the Cabinet of Ministers are named
+  only to describe which provisions and which powers are being discussed. None of them has any
+  involvement in this project, has reviewed it, or has been asked to. Nothing on this page is a
+  submission to any of them; no submission has been made.</p>
+  <p class="small">The system, the specifications, the independent verifier and the instructions for
+  checking any of it are on <a href="index.html">the main page</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Contact:</strong> <a href="mailto:info@godigi.vote">info@godigi.vote</a>. Reports about
+  the code, the specifications or this site: <a href="mailto:security@godigi.vote">security@godigi.vote</a>,
+  which is also the identity on the release signing key.</p>
+  <p>Copyright &copy; 2026. Built in the open, published under the Apache License 2.0.</p>
+  <p class="small">This page loads no scripts, no fonts and no resources from any other host. Nothing
+  about your visit is sent anywhere else.</p>
+</footer>
+</body>
+</html>

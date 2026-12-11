@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>Reading an EU Digital Identity Wallet</title>
+<meta name="description" content="A relying party's working notes on EU Digital Identity Wallet presentations: the declared attribute list, the DCQL request, the eleven checks a verifier owes, three findings that cost us code changes, and what must not be kept. Apache-2.0, JDK-only, not registered and not certified.">
+<link rel="canonical" href="https://godigi.vote/eudi.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://godigi.vote/eudi.html">
+<meta property="og:site_name" content="godigi.vote">
+<meta property="og:title" content="Reading an EU Digital Identity Wallet">
+<meta property="og:description" content="The declared attribute list, the DCQL request, the eleven checks a verifier owes, and the three findings that cost us code changes. Working notes from a reader built on a JDK and nothing else.">
+<meta property="og:image" content="https://godigi.vote/share-eudi.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The wallet arrives on 24 December 2026: the declared list, the eleven checks, three findings">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="eyebrow">Working notes &middot; not registered, not certified, not conformant &middot; Apache&#8209;2.0</p>
+  <h1>Reading an EU Digital Identity Wallet, and what the Regulation asks of the party doing the reading</h1>
+  <p class="lede">From <strong>24&nbsp;December&nbsp;2026</strong> every member state must offer its
+  citizens a wallet, and relying-party registration starts applying. We built a reader for one narrow
+  purpose &mdash; proving a person is of voting age without learning who they are &mdash; and
+  <strong>the parts of it that were expensive to find out are not the cryptography.</strong> They are
+  the declared attribute list, three details of the real credential format, and what a verifier must
+  refuse. <strong>This page is those parts.</strong> The code is published, the normative document is
+  published, and this page exists so that neither has to be read first.</p>
+</header>
+
+<nav class="quick" aria-label="The pages of this site">
+  <ul>
+    <li><a href="index.html">The project</a></li>
+    <li><a href="law.html">What the law would have to say</a></li>
+    <li><a href="eudi.html" aria-current="page">Reading an EU wallet</a></li>
+  </ul>
+</nav>
+<main>
+
+<section id="contents">
+  <h2>On this page</h2>
+  <ul>
+    <li><a href="#dates">What changes, and on which date</a></li>
+    <li><a href="#registration">Registration is an engineering constraint, not paperwork</a></li>
+    <li><a href="#ask">What we ask for &mdash; and the attribute we refuse to ask for</a></li>
+    <li><a href="#request">The request, as the code emits it</a></li>
+    <li><a href="#duties">The eleven checks a verifier owes</a></li>
+    <li><a href="#findings">Three findings that cost us code, and will cost you the same</a></li>
+    <li><a href="#retention">What must not be kept</a></li>
+    <li><a href="#eligibility">The architecture we would rather have, and what it loses</a></li>
+    <li><a href="#not">What this is not</a></li>
+    <li><a href="#open">Open, and named rather than carried quietly</a></li>
+    <li><a href="#use">Where the code is, and how to run it</a></li>
+  </ul>
+  <p class="small">The system this was built for is on <a href="index.html">the main page</a>;
+  <a href="law.html">what the law would have to say</a> is the legislative half.</p>
+</section>
+
+<section id="dates">
+  <h2>What changes, and on which date</h2>
+  <table>
+    <caption>The two dates, and what each one does</caption>
+    <thead><tr><th scope="col">Date</th><th scope="col">What applies</th></tr></thead>
+    <tbody>
+      <tr><td><strong>24 December 2026</strong></td><td>Every EU member state must offer at least one
+      EU Digital Identity Wallet to its citizens. <strong>Relying-party registration under Commission
+      Implementing Regulation (EU) 2025/848 starts applying</strong>, giving the mechanics of the
+      registration duty in eIDAS Art. 5b as amended by Regulation (EU) 2024/1183.</td></tr>
+      <tr><td><strong>24 December 2027</strong></td><td>Regulated sectors must <strong>accept</strong>
+      wallet presentations where strong user authentication is required for online
+      identification &mdash; the Art. 5f list. <strong>That is an obligation on acceptance, not a limit
+      on who may request</strong>: nothing in the Regulation restricts relying parties by sector.</td></tr>
+    </tbody>
+  </table>
+  <p>For a voting channel the significance is narrow and large at once. <strong>The thing a digital
+  voting channel has always lacked is a way to establish that a voter is a real person of voting age
+  without learning who they are</strong>, and a wallet with selective disclosure is exactly that
+  instrument. It is also the first time such an instrument is a legal obligation on every member state
+  rather than a product one country happens to have.</p>
+  <p class="note">Built against <strong>ARF v3.0.0</strong>, OpenID4VP with DCQL for remote
+  presentation under the OpenID4VC High Assurance Interoperability Profile. Proximity (ISO/IEC
+  18013&#8209;5) is out of scope here on purpose: this is a remote relying party.</p>
+</section>
+
+<section id="registration">
+  <h2>Registration is an engineering constraint, not paperwork</h2>
+  <p><strong>Art. 5b(2) and (3) are the part worth reading twice.</strong> A relying party registers in
+  the member state where it is established, and the registration declares its intended use
+  <strong><em>&ldquo;including an indication of the data to be requested&rdquo;</em></strong>. Then:
+  it <strong><em>&ldquo;shall not request users to provide any data other than that
+  indicated&rdquo;</em></strong>.</p>
+  <p><strong>So the declared attribute list is not a form field. It is a published commitment that
+  your verifier has to enforce</strong> &mdash; and the quietest way to breach it is to be sent an
+  attribute you did not ask for and not notice. A verifier that ignores extra claims is not compliant
+  with that sentence; one that <em>refuses</em> the presentation is. That is a design consequence, and
+  it is the reason the list below exists as a constant in code with a test asserting its size.</p>
+  <p><strong>Writing the list down is also how a request stops being approximately minimal.</strong>
+  Ours lost an attribute in the writing &mdash; see the next section.</p>
+  <p class="note">No fee is specified in either instrument and registration must be proportionate.
+  <strong>We could not establish which Latvian authority is the designated registrar</strong>;
+  VARAM or VDAA would be the expectation, and that is an expectation rather than a finding. Latvia&rsquo;s
+  own wallet is a &euro;6.5&nbsp;million project with VDAA implementing, initial version Q4&nbsp;2026
+  and completion Q2&nbsp;2029.</p>
+</section>
+
+<section id="ask">
+  <h2>What we ask for &mdash; and the attribute we refuse to ask for</h2>
+  <p><strong>One fact from the wallet: a threshold age assertion.</strong> Not a name, not a birth
+  date, not a portrait, not a national identifier.</p>
+  <table>
+    <caption>The declared list, in full</caption>
+    <thead><tr><th scope="col">Claim</th><th scope="col">Type</th><th scope="col">From</th></tr></thead>
+    <tbody>
+      <tr><td><code>age_equal_or_over</code></td><td>an object of threshold &rarr; boolean, whose
+      members are disclosed individually</td><td>the PID, or a proof-of-age attestation</td></tr>
+      <tr><td><code>election</code></td><td>string, an election scope id</td><td>our own eligibility
+      attestation</td></tr>
+      <tr><td><code>eligible</code></td><td>boolean</td><td>our own eligibility attestation</td></tr>
+    </tbody>
+  </table>
+  <p><strong>And <code>nationalities</code> is not requested, which is the more interesting
+  half.</strong> It is mandatory in the PID and available for the asking. We do not ask, because
+  citizenship is an <em>input to eligibility</em>, and eligibility is a different authority&rsquo;s
+  fact: it turns on citizenship, registered residence and legal capacity, and no identity provider
+  knows the last two. <strong>Requesting an attribute this layer may not act on would enlarge what we
+  hold and change no decision we are entitled to make.</strong> That is minimisation theatre rather
+  than minimisation, and it is the kind of thing a declared list makes visible.</p>
+  <p><strong>The consequence is deliberate and it is not small.</strong> With no identifier, this
+  layer <strong>cannot key a register lookup</strong>. Our eligibility check is keyed on an identifier,
+  so a wallet identity cannot perform it &mdash; and the code carries one named sentence to quote when
+  something tries, rather than a fallback that quietly reintroduces the identifier.</p>
+  <p class="note">Two facts, three authorities: the wallet attests <em>of voting age</em>; the register
+  attests <em>may vote in this election</em>; the holder&rsquo;s own key attests <em>this device holds
+  the credential</em>. <strong>The identity step must not determine eligibility</strong>, and an
+  implementation must not infer it from an age fact or a nationality. Treating an age assertion as
+  eligibility enfranchises the wrong people, which is a correctness failure and not a privacy
+  preference.</p>
+</section>
+
+<section id="request">
+  <h2>The request, as the code emits it</h2>
+  <p>Printed by the component rather than transcribed into this page, so that what is published and
+  what is sent cannot drift apart. The nonce is ours, freshly generated per session, at least 256
+  bits; the <code>client_id</code> is our own audience identifier and is checked on the way back.</p>
+  <pre><code>{"response_type":"vp_token","response_mode":"direct_post.jwt",
+ "nonce":"&lt;256-bit nonce we chose&gt;","client_id":"https://godigi.vote",
+ "dcql_query":{"credentials":[{"id":"pid","format":"dc+sd-jwt",
+   "meta":{"vct_values":["urn:eudi:pid:1"]},
+   "claims":[{"path":["age_equal_or_over"]}]}]}}</code></pre>
+  <p>And the same shape for the attestation we would rather have, where a register issues the
+  entitlement and we verify it:</p>
+  <pre><code>{"response_type":"vp_token","response_mode":"direct_post.jwt",
+ "nonce":"&lt;nonce&gt;","client_id":"https://godigi.vote","election":"lv-saeima-2026",
+ "dcql_query":{"credentials":[{"id":"eligibility","format":"dc+sd-jwt",
+   "meta":{"vct_values":["https://godigi.vote/credential/eligibility/1"]},
+   "claims":[{"path":["election"]},{"path":["eligible"]}]}]}}</code></pre>
+  <p class="note"><strong>Format: <code>dc+sd-jwt</code> only.</strong> A wallet must support both
+  credential formats; a verifier needs one. SD&#8209;JWT&nbsp;VC needs JSON, base64url and ECDSA, all
+  three in a platform runtime; mdoc needs CBOR and COSE, which means two more codecs or a dependency.
+  <strong>For us that choice is what keeps the component buildable with a JDK and nothing else</strong>
+  &mdash; a property a script checks rather than a claim in a readme.</p>
+</section>
+
+<section id="duties">
+  <h2>The eleven checks a verifier owes</h2>
+  <p>Numbered so that an auditor &mdash; or you, against your own implementation &mdash; can tick
+  them. <strong>In this order, failing closed on any of them.</strong></p>
+  <ol>
+    <li><strong>Verify the issuer&rsquo;s signature</strong> over the issuer-signed JWT, under a key
+    obtained from a trust anchor <em>you</em> configured &mdash; <strong>never from the token&rsquo;s
+    own claims about its issuer.</strong></li>
+    <li><strong>Refuse any algorithm but ES256</strong>, <code>none</code> included, fixed in code
+    where no configuration can widen it. The token&rsquo;s header is not permission.</li>
+    <li><strong>Check <code>vct</code></strong> against the attestation type you expect.</li>
+    <li><strong>Check the validity window</strong> &mdash; <code>exp</code> in the future,
+    <code>nbf</code> not in the future.</li>
+    <li><strong>Match every disclosure to a digest</strong> committed in the token. An unmatched
+    <em>disclosure</em> is a failure; an unmatched <em>digest</em> is not &mdash; that is a claim the
+    holder withheld, which is the format working as designed.</li>
+    <li><strong>Reconstruct structurally, and identify a claim by its path.</strong> Disclosures nest.
+    A real PID carries <code>age_equal_or_over</code> as an object whose only member is its own
+    <code>_sd</code>, so the over&#8209;18 flag arrives as a disclosure named <code>18</code>
+    <em>inside</em> it. Insert each disclosure at the level whose <code>_sd</code> committed it,
+    identify it as <code>age_equal_or_over.18</code>, and treat a declared path as covering its
+    descendants &mdash; <strong>and not the reverse.</strong> A flat reconstruction loses the meaning
+    and then refuses the claim under the next check.</li>
+    <li><strong>Refuse any disclosed claim outside the declared list.</strong> Art. 5b(3). More than
+    you declared must be <em>refused</em> rather than ignored.</li>
+    <li><strong>Check key binding</strong>: a key-binding JWT present, typed <code>kb+jwt</code>,
+    signed by the key in the token&rsquo;s <code>cnf.jwk</code>, carrying <strong>your</strong> nonce
+    and <strong>your</strong> audience, with an <code>sd_hash</code> covering the presentation as
+    received up to and including its final <code>~</code>. <strong>This is what detects a disclosure
+    added or removed after the holder signed.</strong></li>
+    <li><strong>Decide the age question monotonically.</strong> An assertion at or above the required
+    threshold satisfies it &mdash; over&#8209;21 implies over&#8209;18. <strong>The reverse must not be
+    inferred.</strong></li>
+    <li><strong>Distinguish &ldquo;cannot answer&rdquo; from &ldquo;no&rdquo;.</strong> If no
+    assertion at or above the threshold was disclosed, signal unavailability. Reporting
+    <em>not of voting age</em> asserts something the presentation does not establish, and it is a
+    refusal of a person rather than of a document.</li>
+    <li><strong>Record provenance, and mark the result non-evidential unless the anchor is a
+    production trust anchor.</strong> Which anchor, which threshold, whether key binding held.
+    <strong>A demo issuer verifies perfectly and is evidence about code and nothing else</strong>, so
+    the flag travels with the result rather than living in a README nobody reads beside the
+    number.</li>
+  </ol>
+  <p class="note">The age threshold is a parameter and not a constant. <strong>Eighteen is a national
+  fact, not a European one</strong>, and a constant would be one country&rsquo;s assumption hiding
+  inside a generic component. A nonce is accepted once; deleting it when used is the replay check and
+  the retention policy in the same line.</p>
+</section>
+
+<section id="findings">
+  <h2>Three findings that cost us code, and will cost you the same</h2>
+  <p><strong>Our test suite was almost entirely self-referential until it read a credential somebody
+  else issued</strong> &mdash; tokens minted by our own mock, from a key made in the same process,
+  verified by our own verifier. Two credentials changed that: <strong>RFC&nbsp;9901&rsquo;s
+  own published example</strong>, verified against the issuer key in its Appendix&nbsp;A.5, and
+  <strong>a real PID from the Commission&rsquo;s development issuer, verified against its pinned
+  <code>x5c</code> certificate.</strong> Both are in the published tree under
+  <code>credential/testdata/</code>, with a README recording where each came from &mdash;
+  <strong>so the two credentials that broke our reader are available to break yours.</strong></p>
+  <p><strong>Reading that second one changed the code three times in one sitting.</strong> Before it,
+  the component could not have read the thing it exists to read:</p>
+  <ol>
+    <li><strong><code>sha3-256</code>.</strong> The development PID issuer uses it for disclosure
+    digests. A reader that accepts <code>sha-256</code> alone refuses a real PID outright. Accept both
+    and no others.</li>
+    <li><strong>The key comes from the <code>x5c</code> certificate.</strong> The issuer&rsquo;s key
+    is in the certificate chain in the header, not somewhere a reader may conveniently assume &mdash;
+    and it must be checked against a configured anchor, not trusted because it is present.</li>
+    <li><strong>Nested disclosures</strong>, as the sixth check above describes. This is the one that
+    looks like a parsing detail and is a semantic one: get it wrong and the age flag either disappears
+    or arrives with a name your declared-list check then rejects.</li>
+  </ol>
+  <p class="note">None of these three is a cryptographic subtlety, and that is the point worth passing
+  on. <strong>The expensive part of reading a wallet credential is the shape of the real thing</strong>,
+  and the only way we found it was to obtain one from somebody else&rsquo;s issuer and let it fail
+  against our reader.</p>
+</section>
+
+<section id="retention">
+  <h2>What must not be kept</h2>
+  <p>An age scope on an older national service returned a threshold fact with no identifier.
+  <strong>A wallet presentation is a signed, durable document</strong> &mdash; richer than anything an
+  identity step of this kind has had to handle before, and the richness is the risk.</p>
+  <ul>
+    <li>A presentation <strong>must not be written</strong> to any log, file, database or trace.</li>
+    <li>A presentation <strong>must not outlive the call that verifies it.</strong></li>
+    <li>The nonce <strong>must be deleted when used</strong>, and must expire otherwise.</li>
+    <li><strong>No part of a presentation may be retained to key anything later.</strong></li>
+  </ul>
+  <p>In a system whose unlinkability is the whole claim, this is not hygiene. The link between a
+  credential and a ballot is protected by cryptography; <strong>the link between a voter and their
+  credential is protected by separation and by not retaining</strong> &mdash; so a verifiable
+  presentation left in a debug file is a direct weakening of the claim, and it is the kind of thing
+  that arrives by accident. <strong>If it ever stops being true the claim weakens quietly, which is
+  how it would actually happen.</strong></p>
+</section>
+
+<section id="eligibility">
+  <h2>The architecture we would rather have, and what it loses</h2>
+  <p>Instead of asking a register whether a person may vote &mdash; which means holding an identifier
+  long enough to ask &mdash; <strong>the register issues the voter an attestation into their wallet</strong>
+  (<em>entitled to vote in election X</em>) and we verify it, <strong>learning nothing about
+  who.</strong> That removes our eligibility service from the trust path and strengthens exactly the
+  property the design exists to protect. eIDAS&nbsp;2 was built for this: public-body attestations of
+  attributes are a first-class part of it.</p>
+  <p>An implementation must check the <code>election</code> claim against the election it is serving.
+  <strong>An attestation for another election is a valid attestation and still the wrong
+  answer.</strong></p>
+  <p><strong>And it loses something, which has to be said in the same breath.</strong> Our
+  one-credential-per-voter rule is enforced by a register call that <em>checks and marks in one step
+  that cannot be split</em>. <strong>A bearer attestation carries the check and cannot carry the
+  mark</strong> &mdash; nothing in it stops the same attestation being presented twice. Until one of
+  these is chosen, this path <strong>may not be described as enforcing one credential per
+  voter</strong>:</p>
+  <ul>
+    <li>the register issues <strong>one-shot</strong> attestations and will not reissue;</li>
+    <li>the register <strong>marks participation at issuance</strong> rather than at use;</li>
+    <li>the relying party keeps a <strong>spent list</strong> keyed on something stable about the
+    attestation &mdash; which reintroduces an identifier-shaped object and has to be designed rather
+    than assumed.</li>
+  </ul>
+  <p class="note">The whole architecture runs end to end today against a mock public-body issuer, so
+  the shape is exercised rather than described. <strong>No register has been approached</strong>, and
+  the choice above is open.</p>
+</section>
+
+<section id="not">
+  <h2>What this is not</h2>
+  <ul>
+    <li><strong>Not a registered relying party</strong>, and nothing here is certified, conformant or
+    approved under any scheme. Registration is mandatory from 24 December 2026 and the designated
+    registrar for our member state is, as far as we could establish, not yet named.</li>
+    <li><strong>No trust list.</strong> An anchor is passed in by whoever constructs the identity
+    layer, because following whatever a token says about its own issuer is the failure the design
+    refuses. <strong>Every anchor we can reach today is a demo anchor</strong>, so every result it
+    produces is marked non-evidential, by the type rather than by a convention.</li>
+    <li><strong>No ISO mdoc, no proximity flows, no credential status and no revocation
+    checking.</strong></li>
+    <li><strong>A demo run is not a wallet integration.</strong> What has not been exercised is a
+    presentation produced <em>in response to our own request</em> by somebody else&rsquo;s wallet;
+    that needs the Commission&rsquo;s verifier stack and a container runtime.</li>
+    <li><strong>Nothing goes near a ballot.</strong> There is no method in this component that takes
+    one, and the identity step is kept away from the voting step by construction.</li>
+  </ul>
+</section>
+
+<section id="open">
+  <h2>Open, and named rather than carried quietly</h2>
+  <ul>
+    <li><strong>Where the age fact lives is unconfirmed.</strong> The current PID rulebook appears to
+    have moved over&#8209;18 out of the PID and into a separate proof-of-age attestation with its own
+    provider trust list, while older ARF versions carried a mandatory <code>age_over_18</code>.
+    <strong>We could not establish which amending act did it.</strong> One data point sits against the
+    removal: a real PID from the Commission&rsquo;s own development issuer still carries
+    <code>age_equal_or_over</code> with a nested <code>18</code> member &mdash; which is evidence about
+    an implementation and not about the instrument. <strong>Do not assume over&#8209;18 comes from the
+    PID.</strong> In our code the correction lands in one constant.</li>
+    <li><strong>Which authority registers relying parties in Latvia.</strong></li>
+    <li><strong>Whether a national identifier is requested at all</strong>, which is the open design
+    decision behind the two architectures above.</li>
+    <li><strong>No conformance vectors are published by us for this document.</strong> The
+    implementation is no longer checked only against itself, but a vector set for the identity step
+    does not exist.</li>
+  </ul>
+</section>
+
+<section id="use">
+  <h2>Where the code is, and how to run it</h2>
+  <p>The reader is part of the credential library, published under the
+  <strong>Apache License 2.0</strong>. It compiles with a JDK and nothing else &mdash; no build tool,
+  no dependencies &mdash; and the wallet suite is a separate entry point from the blind-signature
+  suite, so either can be run without the other.</p>
+  <pre><code>git clone https://github.com/godigi-vote/verifier
+cd verifier/credential &amp;&amp; ./build.sh     # 98 checks, then 81 checks, 0 failures</code></pre>
+  <p>What is in it: compact JWS restricted to ES256 in code; the SD&#8209;JWT&nbsp;VC presentation
+  path with disclosure matching, structural reconstruction and key binding; the declared list with the
+  refusal that enforces it; the anchor type that carries whether believing an issuer is evidence; a
+  mock public-body attestation issuer; and the two external credentials the suite verifies. <strong>The
+  normative half &mdash; the declared list, the eleven duties, the retention rules and what the
+  eligibility attestation does not enforce &mdash; is <code>docs/IDENTITY-REQUEST-SPEC.md</code> in the
+  same repository.</strong></p>
+  <p><strong>It is written so that a third party can implement or audit the identity step from the
+  document without asking us</strong>, which is the standard this project holds its specifications to.
+  If you are standing a relying party up in the next weeks, the three findings above are the ones we
+  would have wanted on a page. <strong>And if you would rather ask than read</strong>:
+  <a href="mailto:info@godigi.vote">info@godigi.vote</a>.</p>
+  <p class="small">The EU Digital Identity Wallet is a European Union framework and the Architecture
+  and Reference Framework is published by the European Commission; nothing here is certified,
+  conformant or registered under it, and neither the Commission nor any member state authority has any
+  involvement in this project. eIDAS article references are to Regulation (EU) No 910/2014 as amended
+  by Regulation (EU) 2024/1183. <strong>Nothing on this page is legal advice.</strong></p>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Contact:</strong> <a href="mailto:info@godigi.vote">info@godigi.vote</a>. Reports about
+  the code, the specifications or this site: <a href="mailto:security@godigi.vote">security@godigi.vote</a>,
+  which is also the identity on the release signing key.</p>
+  <p>Copyright &copy; 2026. Built in the open, published under the Apache License 2.0.</p>
+  <p class="small">This page loads no scripts, no fonts and no resources from any other host. Nothing
+  about your visit is sent anywhere else.</p>
+</footer>
+</body>
+</html>

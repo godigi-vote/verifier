@@ -52,64 +52,80 @@ final class Shapes {
     // ---- the referendum ---------------------------------------------------
 
     /**
-     * Three numbers per question and no verdict -- docs/THE-REFERENDUM-RUN.md
-     * and THE-REFERENDUM-DEPLOYMENT.md section 5.
+     * EVERY SELECTION OF EVERY QUESTION, counted, and no verdict --
+     * docs/THE-REFERENDUM-RUN.md and THE-REFERENDUM-DEPLOYMENT.md section 5.
      *
-     * THE ONE INVARIANT WORTH HAVING, and it is free: every question's three
+     * IT USED TO BE "THREE NUMBERS PER QUESTION" and that was a ballot being
+     * read as the format. Karlis, 2026-12-11: a question carries however many
+     * options the operator declared -- two, three, five -- and the deliberate
+     * blank is ONE OF THEM rather than a case in code. So this program counts
+     * what the record holds and names none of it.
+     *
+     * WHICH OPTION MEANS ABSTAIN IS NOT KNOWN HERE, and that is the decision's
+     * cost stated where it lands: "deliberately abstained" and "did not answer"
+     * are still different facts, but only the BALLOT's labels say which column
+     * is which. An operator who declares no blank option has no column for it.
+     *
+     * THE ONE INVARIANT WORTH HAVING, and it is free: every question's
      * selections sum to the same number, because every ballot carries every
      * question and the limit proof bounds each contest at one mark. A question
      * whose counts sum to less than another's means ballots that answered one
      * question and not the other -- which this ballot shape cannot produce, so
-     * it is a failure here rather than a curiosity.
+     * it is a failure here rather than a curiosity. It held for three columns
+     * and holds for any number, which is why generalising cost nothing.
      *
-     * ABSTENTION IS A COUNT AND NOT A GAP. `atturas` is the third selection
-     * (decision 29, question 35), so "did not answer" and "answered abstain"
-     * are different and both are published.
+     * ORDER IS THE RECORD'S. tally.json is read into insertion-ordered maps, so
+     * the columns below come out in the order the manifest declares them rather
+     * than in an alphabetical order that would put opt10 between opt1 and opt2.
      */
     static int referendum(Map<String, Long> tallies, long floor, Checks c) {
-        Map<String, long[]> questions = new TreeMap<>();     // question -> {par, pret, atturas}
+        Map<String, Map<String, Long>> questions = new LinkedHashMap<>();
         for (Map.Entry<String, Long> e : tallies.entrySet()) {
             String id = e.getKey();
             int dash = id.lastIndexOf('-');
-            if (dash < 0) {
+            if (dash <= 0 || dash == id.length() - 1) {
                 continue;
             }
-            String question = id.substring(0, dash);
-            String answer = id.substring(dash + 1);
-            int index = switch (answer) {
-                case "par" -> 0;
-                case "pret" -> 1;
-                case "atturas" -> 2;
-                default -> -1;
-            };
-            if (index < 0) {
-                continue;
-            }
-            questions.computeIfAbsent(question, k -> new long[3])[index] = e.getValue();
+            questions.computeIfAbsent(id.substring(0, dash), k -> new LinkedHashMap<>())
+                    .put(id.substring(dash + 1), e.getValue());
         }
         c.ok("the record has questions to count", !questions.isEmpty());
 
         long cast = -1;
         boolean sameEverywhere = true;
-        for (Map.Entry<String, long[]> e : questions.entrySet()) {
-            long[] counts = e.getValue();
-            long answered = counts[0] + counts[1] + counts[2];
+        boolean everyQuestionIsOne = true;
+        for (Map.Entry<String, Map<String, Long>> e : questions.entrySet()) {
+            long answered = 0;
+            for (long n : e.getValue().values()) {
+                answered += n;
+            }
             if (cast < 0) {
                 cast = answered;
             }
             sameEverywhere &= answered == cast;
+            // A "question" with one selection is not one, and it is the shape
+            // of thing a stray tally key would produce -- so it is checked
+            // rather than silently counted as a question with one answer.
+            everyQuestionIsOne &= e.getValue().size() >= 2;
         }
-        c.ok("every question's par, pret and atturas sum to the same " + cast
+        c.ok("every question offers at least two selections", everyQuestionIsOne);
+        c.ok("every question's selections sum to the same " + cast
                 + " ballots, because every ballot carries every question", sameEverywhere);
         c.ok("and that sum is the anonymity set this count was drawn from: " + cast, cast > 0);
 
-        System.out.printf("%-14s %8s %8s %8s%n", "question", "par", "pret", "atturas");
-        for (Map.Entry<String, long[]> e : questions.entrySet()) {
-            long[] n = e.getValue();
-            System.out.printf("%-14s %8d %8d %8d%n", e.getKey(), n[0], n[1], n[2]);
+        for (Map.Entry<String, Map<String, Long>> e : questions.entrySet()) {
+            StringBuilder line = new StringBuilder(String.format("%-14s", e.getKey()));
+            for (Map.Entry<String, Long> sel : e.getValue().entrySet()) {
+                line.append(String.format("  %s %d", sel.getKey(), sel.getValue()));
+            }
+            System.out.println(line);
         }
         System.out.println();
         System.out.println("ballots       " + cast);
+        System.out.println("WHICH SELECTION MEANS 'deliberately blank' IS THE BALLOT'S TO SAY.");
+        System.out.println("This program counts the options the manifest declares and knows");
+        System.out.println("the meaning of none of them -- an operator puts a blank option");
+        System.out.println("among the selections (THE-REFERENDUM-DEPLOYMENT.md section 6).");
         floorLine(cast, floor, c);
         Checks.notComputedHere(
                 "WHETHER ANY QUESTION CARRIED. A participation floor is a fraction of a roll"

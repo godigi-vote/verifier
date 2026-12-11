@@ -156,6 +156,63 @@ th { font-weight: 650; }
 thead th { border-bottom: 2px solid var(--rule); }
 tbody tr:last-child td { border-bottom: 0; }
 
+/* The quick-links bar, added 2026-12-11 once the site became three pages. No
+   script, no state: three links, and the current one marked with
+   aria-current="page" so the marker is in the markup rather than in a class a
+   future page would forget to set. */
+
+nav.quick {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9rem;
+}
+nav.quick ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+nav.quick li { margin: 0; }
+nav.quick a[aria-current="page"] {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 650;
+}
+
+/* Quotations and code, added 2026-12-11 with the second and third pages: the
+   law page reproduces statutory text, the EUDI page prints a request a reader
+   may copy. Monospace is the system's -- a stylesheet that fetched a font would
+   make the page's own claim false. */
+
+blockquote {
+  margin: 1.25rem 0;
+  padding: 0.1rem 0 0.1rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+}
+blockquote p { max-width: var(--measure); }
+blockquote[lang="lv"] { color: var(--ink-soft); }
+
+pre {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+}
+pre, code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+code { color: var(--ink); overflow-wrap: anywhere; }
+
 .note, .small {
   font-size: 0.88rem;
   color: var(--ink-soft);

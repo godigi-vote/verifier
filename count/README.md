@@ -80,7 +80,7 @@ Count <record> --shape=closed-list --seats=S --threshold=T --list-slots=L
 
 | shape | what it reports | what it refuses to do |
 |---|---|---|
-| **referendum** | three numbers per question — `par`, `pret`, `atturas` — and the check that every question's three sum to the SAME number, because every ballot carries every question | **say whether anything carried.** A participation floor is a fraction of a roll no record holds, and a digital channel cannot establish who did *not* vote |
+| **referendum** | **every selection of every question**, in the order the manifest declares them, and the check that each question's selections sum to the SAME number, because every ballot carries every question | **say whether anything carried** — a participation floor is a fraction of a roll no record holds, and a digital channel cannot establish who did *not* vote — **and name which option means *deliberately blank*.** A question carries the options its operator declared (2026-12-11) and the blank is one of them; only the ballot's labels say which |
 | **plurality** | every option's approvals, the declared blank **reported and never dropped**, and the one the arithmetic ranks first | **name anybody elected**, and **pick a tie rule** |
 | **approval** | the same at K seats, with the marks and the ballots as separate numbers | the same, plus it **will not infer the ballot count** |
 | **closed-list** | each list's ballots, its share, and the apportionment over them | **name which person takes a list's seat** — a closed list's order is the list's own declaration and is not in the record |
