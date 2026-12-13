@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 <title>Reading an EU Digital Identity Wallet</title>
-<meta name="description" content="A relying party's working notes on EU Digital Identity Wallet presentations: the declared attribute list, the DCQL request, the eleven checks a verifier owes, three findings that cost us code changes, and what must not be kept. Apache-2.0, JDK-only, not registered and not certified.">
+<meta name="description" content="A relying party's working notes on EU Digital Identity Wallet presentations: the declared attribute list, the DCQL request, the thirteen checks a verifier owes, three findings that cost us code changes, and what must not be kept. Apache-2.0, JDK-only, not registered and not certified.">
 <link rel="canonical" href="https://godigi.vote/eudi.html">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://godigi.vote/eudi.html">
 <meta property="og:site_name" content="godigi.vote">
 <meta property="og:title" content="Reading an EU Digital Identity Wallet">
-<meta property="og:description" content="The declared attribute list, the DCQL request, the eleven checks a verifier owes, and the three findings that cost us code changes. Working notes from a reader built on a JDK and nothing else.">
+<meta property="og:description" content="The declared attribute list, the DCQL request, the thirteen checks a verifier owes, and the three findings that cost us code changes. Working notes from a reader built on a JDK and nothing else.">
 <meta property="og:image" content="https://godigi.vote/share-eudi.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The wallet arrives on 24 December 2026: the declared list, the eleven checks, three findings">
+<meta property="og:image:alt" content="The wallet arrives on 24 December 2026: the declared list, the thirteen checks, three findings">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -48,7 +48,7 @@
     <li><a href="#registration">Registration is an engineering constraint, not paperwork</a></li>
     <li><a href="#ask">What we ask for &mdash; and the attribute we refuse to ask for</a></li>
     <li><a href="#request">The request, as the code emits it</a></li>
-    <li><a href="#duties">The eleven checks a verifier owes</a></li>
+    <li><a href="#duties">The thirteen checks a verifier owes</a></li>
     <li><a href="#findings">Three findings that cost us code, and will cost you the same</a></li>
     <li><a href="#retention">What must not be kept</a></li>
     <li><a href="#eligibility">The architecture we would rather have, and what it loses</a></li>
