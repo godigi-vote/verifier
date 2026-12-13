@@ -1,6 +1,26 @@
-# `credential/testdata/` — bytes this project did not produce
+# `credential/testdata/` — bytes this project did not produce, and no longer carries
 
-**One file, and the reason it exists is that everything else in `WalletTest` is self-referential.**
+**THE TOKENS ARE NOT IN THIS DIRECTORY ANY MORE — question 81, 2026-12-13.** Run
+[`./fetch.sh`](fetch.sh): it takes them from the URLs below, extracts each one, and verifies both
+against [`SOURCES.sha256`](SOURCES.sha256). They are gitignored, and
+[`../../publication/exclusions`](../../publication/exclusions) refuses them by pattern even if
+somebody commits them again.
+
+**Why, in one sentence:** these two files are **presentations**, and
+[`../../docs/IDENTITY-REQUEST-SPEC.md`](../../docs/IDENTITY-REQUEST-SPEC.md) §6 rule 1 says a
+presentation MUST NOT be written to any file — so either the rule was scoped to fit the tree, or the
+tree was changed to fit the rule. **The second.** Nobody's privacy was at stake either way: the
+persona is the Commission's development issuer's own, the bytes have been public in that project's
+test sources since before this repository existed, and the credential expired 2024-12-31. **A MUST
+that its own tree contradicts is a MUST nobody has to believe**, which is the whole of the reason.
+
+**What it costs, and the cost is real.** Unfetched, the only checks in `WalletTest` that nobody here
+produced do not run. **The suite says so in two lines and prints a smaller check count** — 84
+instead of 110 — because a check that quietly does not run is the failure this project met twice on
+2026-12-12. It does not go red: a suite that is red by default is a suite somebody silences.
+
+
+**Two tokens, and the reason they exist is that everything else in `WalletTest` is self-referential.**
 
 ## `rfc9901-sd-jwt-kb.txt`
 

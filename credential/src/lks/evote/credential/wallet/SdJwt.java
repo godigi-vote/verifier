@@ -149,10 +149,76 @@ public final class SdJwt {
         }
 
         @SuppressWarnings("unchecked")
-        Map<String, Object> claims = (Map<String, Object>) merged;
+        Map<String, Object> claims = screen((Map<String, Object>) merged, policy.declared());
         return new Verified(claims, String.valueOf(payload.get("iss")), keyBound,
                 disclosedPaths.size(), List.copyOf(disclosedPaths));
     }
+
+    /**
+     * The claims this relying party is entitled to hold -- question 80, 2026-12-13.
+     *
+     * UNTIL TODAY THIS CLASS ENFORCED ARTICLE 5b(3) ON DISCLOSED CLAIMS ONLY.
+     * `merge` refuses a disclosure outside the declared list, which is the
+     * interesting half and is not the whole of it: a token's PLAIN claims --
+     * everything the issuer put in the payload rather than behind a digest --
+     * were copied through unexamined. Section 2 of IDENTITY-REQUEST-SPEC.md
+     * says an implementation "MUST refuse a presentation carrying anything
+     * else", and a presentation carrying it in the clear is still carrying it.
+     *
+     * THREE KINDS OF PLAIN CLAIM, and the middle one is why this is not two
+     * lines:
+     *
+     *   1. PROTOCOL claims -- who issued it, what type it is, when it is valid.
+     *      They are the envelope rather than the contents, this verifier needs
+     *      every one of them to do its job, and none of them is an attribute of
+     *      the person. Kept.
+     *   2. EMPTY CONTAINERS. A real PID carries `address` and `place_of_birth`
+     *      as objects whose only member is their own `_sd` -- the issuer
+     *      committing to attributes the holder then did not disclose. After
+     *      reconstruction they are empty, and an empty object is the FORMAT
+     *      WORKING rather than data arriving. They are dropped, not refused:
+     *      refusing them would refuse the only real PID this project holds.
+     *      A container that arrives with anything actually in it is NOT this
+     *      case and is refused like any other undeclared claim.
+     *   3. Anything else -- refused, by name, the way an undeclared disclosure
+     *      is.
+     *
+     * AND `cnf` IS DROPPED RATHER THAN KEPT, which is the half that is about
+     * retention rather than about Article 5b(3). The holder's public key is
+     * needed -- key binding cannot be checked without it -- and it is used
+     * before this runs. But a wallet that reuses a device-bound key makes that
+     * key A STABLE HANDLE LINKING TWO PRESENTATIONS TO EACH OTHER, which is
+     * exactly the linkability this design exists to prevent. So it is used and
+     * dropped, and never handed to a caller who has no reason for it and every
+     * opportunity to log it.
+     */
+    private static Map<String, Object> screen(Map<String, Object> claims, Set<String> declared)
+            throws Jws.Invalid {
+        Map<String, Object> kept = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : claims.entrySet()) {
+            String name = e.getKey();
+            if (HOLDER_KEY.equals(name)) {
+                continue;
+            }
+            if (PROTOCOL.contains(name) || covers(declared, name)) {
+                kept.put(name, e.getValue());
+                continue;
+            }
+            if (e.getValue() instanceof Map && ((Map<?, ?>) e.getValue()).isEmpty()) {
+                continue;
+            }
+            throw new Jws.Invalid("presentation carries undeclared claim '" + name
+                    + "' in the clear: article 5b(3) allows only what we declared");
+        }
+        return kept;
+    }
+
+    /** The envelope: needed to verify, and not attributes of the person. */
+    static final Set<String> PROTOCOL = Set.of("iss", "vct", "iat", "exp", "nbf", "sub", "jti",
+            "status");
+
+    /** Used for key binding, then dropped. See screen(). */
+    static final String HOLDER_KEY = "cnf";
 
     /**
      * Rebuild the payload with disclosures put back where the issuer had them.

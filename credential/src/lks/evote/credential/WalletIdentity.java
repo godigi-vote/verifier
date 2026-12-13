@@ -8,6 +8,7 @@ import lks.evote.credential.wallet.Anchor;
 import lks.evote.credential.wallet.Jws;
 import lks.evote.credential.wallet.Request;
 import lks.evote.credential.wallet.SdJwt;
+import lks.evote.credential.wallet.Status;
 
 /**
  * An identity layer backed by an EU Digital Identity Wallet.
@@ -76,6 +77,7 @@ public final class WalletIdentity implements Identity {
     private final String audience;
     private final int ageThreshold;
     private final Presentations transport;
+    private final Status.Lists statusLists;
     private final java.util.function.LongSupplier clock;
     private final SecureRandom random = new SecureRandom();
     private final ConcurrentHashMap<String, long[]> nonceIssued = new ConcurrentHashMap<>();
@@ -89,6 +91,25 @@ public final class WalletIdentity implements Identity {
      */
     public WalletIdentity(Anchor anchor, String audience, int ageThreshold,
             Presentations transport, java.util.function.LongSupplier clock) {
+        this(anchor, audience, ageThreshold, transport, clock, null);
+    }
+
+    /**
+     * The same, with somewhere to read status lists from.
+     *
+     * A SEPARATE CONSTRUCTOR RATHER THAN A FIELD TO SET, because a status
+     * source that can be attached after construction can also be forgotten
+     * after construction, and the whole point of the check below is that
+     * forgetting it is refused rather than silently skipped.
+     *
+     * @param statusLists where to read a status list token, or null if there is
+     *                    nowhere. Null does NOT mean "do not check": an
+     *                    attestation that declares a status list is refused
+     *                    when we have no way to read it.
+     */
+    public WalletIdentity(Anchor anchor, String audience, int ageThreshold,
+            Presentations transport, java.util.function.LongSupplier clock,
+            Status.Lists statusLists) {
         if (ageThreshold < 1 || ageThreshold > 120) {
             throw new IllegalArgumentException("an age threshold of " + ageThreshold);
         }
@@ -97,6 +118,7 @@ public final class WalletIdentity implements Identity {
         this.ageThreshold = ageThreshold;
         this.transport = transport;
         this.clock = clock;
+        this.statusLists = statusLists;
     }
 
     /**
@@ -140,6 +162,31 @@ public final class WalletIdentity implements Identity {
             nonceIssued.remove(session);
         }
 
+        // DUTY 7a: revocation. Every check above is about the moment of
+        // issuance; this is the only one that asks what the issuer has since
+        // withdrawn. Three outcomes, and the middle one is the whole design:
+        // no reference is believed and SAID; a reference we cannot resolve is
+        // refused; a reference resolving to anything but VALID is refused.
+        String status;
+        try {
+            Status.Reference reference = Status.referenceIn(verified.claims());
+            if (reference == null) {
+                status = "none declared";
+            } else if (statusLists == null) {
+                throw new Jws.Invalid("the attestation declares a status list at "
+                        + reference.uri() + " and this verifier has no way to read one:"
+                        + " refusing rather than assuming it is still valid");
+            } else {
+                int state = Status.at(statusLists.forUri(reference.uri()), anchor.key(),
+                        reference, now);
+                Status.require(state, reference);
+                status = "checked, VALID";
+            }
+        } catch (Jws.Invalid e) {
+            throw new Unavailable("the attestation's status could not be established: "
+                    + e.getMessage());
+        }
+
         Object age = verified.claims().get(Request.AGE_CLAIM);
         if (!(age instanceof Map)) {
             throw new Unavailable("the wallet disclosed no " + Request.AGE_CLAIM + " fact");
@@ -151,7 +198,8 @@ public final class WalletIdentity implements Identity {
                     + " was disclosed, so this layer cannot answer");
         }
         String assurance = "EUDI/SD-JWT VC, " + anchor.describe() + ", age>=" + ageThreshold
-                + ", key-bound=" + verified.keyBound() + ", claims=" + verified.disclosures();
+                + ", key-bound=" + verified.keyBound() + ", claims=" + verified.disclosures()
+                + ", revocation=" + status;
         return new Attestation(null, true, assurance, anchor.production());
     }
 

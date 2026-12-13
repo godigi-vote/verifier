@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.Deflater;
 
 /**
  * A synthetic issuer and a synthetic holder, so the wallet path can be exercised
@@ -63,6 +64,85 @@ public final class MockAttestor {
         return issue(Request.PID_VCT, claims, holder, iat, exp);
     }
 
+    /** The same, declaring where its revocation bit lives. */
+    public Issued pid(KeyPair holder, Map<String, Object> ageMap, List<String> nationalities,
+            long iat, long exp, String statusUri, int statusIndex) {
+        Map<String, Object> claims = new LinkedHashMap<>();
+        claims.put(Request.AGE_CLAIM, ageMap);
+        claims.put(Request.NATIONALITIES_CLAIM, nationalities);
+        Map<String, Object> reference = new LinkedHashMap<>();
+        reference.put("idx", Integer.valueOf(statusIndex));
+        reference.put("uri", statusUri);
+        return issue(Request.PID_VCT, claims, holder, iat, exp,
+                Map.of("status_list", reference));
+    }
+
+    /**
+     * A PID carrying claims the issuer put in the CLEAR, for question 80's
+     * rule. Everything in `plain` is a plain payload entry, not a disclosure.
+     */
+    public Issued pidWithPlain(KeyPair holder, Map<String, Object> ageMap,
+            Map<String, Object> plain, long iat, long exp) {
+        Map<String, Object> claims = new LinkedHashMap<>();
+        claims.put(Request.AGE_CLAIM, ageMap);
+        return issue(Request.PID_VCT, claims, holder, iat, exp, null, plain);
+    }
+
+    /**
+     * A status list token: one entry per attestation, packed and deflated.
+     *
+     * The packing is written out here rather than shared with Status.read, so
+     * the test exercises an INDEPENDENT implementation of the rule instead of
+     * the same line twice. The draft's own published vectors in WalletTest are
+     * what settle which of the two is right.
+     */
+    public String statusList(String uri, int bits, int[] states, long iat, long exp) {
+        int perByte = 8 / bits;
+        byte[] packed = new byte[(states.length + perByte - 1) / perByte];
+        for (int i = 0; i < states.length; i++) {
+            packed[i / perByte] |= (byte) ((states[i] & ((1 << bits) - 1)) * (1 << (bits * (i % perByte))));
+        }
+        Deflater deflater = new Deflater();
+        deflater.setInput(packed);
+        deflater.finish();
+        byte[] buffer = new byte[packed.length * 2 + 64];
+        int n = deflater.deflate(buffer);
+        deflater.end();
+        byte[] compressed = new byte[n];
+        System.arraycopy(buffer, 0, compressed, 0, n);
+
+        Map<String, Object> list = new LinkedHashMap<>();
+        list.put("bits", Integer.valueOf(bits));
+        list.put("lst", Jws.b64(compressed));
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("iss", "https://demo.invalid/issuer");
+        payload.put("sub", uri);
+        payload.put("iat", Long.valueOf(iat));
+        payload.put("exp", Long.valueOf(exp));
+        payload.put("status_list", list);
+        Map<String, Object> header = new LinkedHashMap<>();
+        header.put("alg", Jws.ALG);
+        header.put("typ", Status.TYP);
+        return Jws.sign(header, payload, issuer.getPrivate());
+    }
+
+    /** A status list token typed as something else, to check the typ guard. */
+    public String mistypedStatusList(String uri, long iat, long exp) {
+        Map<String, Object> list = new LinkedHashMap<>();
+        list.put("bits", Integer.valueOf(1));
+        list.put("lst", Jws.b64(new byte[] {0x78, (byte) 0x9c, 0x63, 0x00, 0x00, 0x00, 0x01,
+                0x00, 0x01}));
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("sub", uri);
+        payload.put("iat", Long.valueOf(iat));
+        payload.put("exp", Long.valueOf(exp));
+        payload.put("status_list", list);
+        Map<String, Object> header = new LinkedHashMap<>();
+        header.put("alg", Jws.ALG);
+        header.put("typ", "dc+sd-jwt");
+        return Jws.sign(header, payload, issuer.getPrivate());
+    }
+
     /** The attestation a register would issue under THE-OBJECTIVE 3.4 answer (b). */
     public Issued eligibility(KeyPair holder, String electionScopeId, boolean eligible,
             long iat, long exp) {
@@ -91,6 +171,16 @@ public final class MockAttestor {
 
     private Issued issue(String vct, Map<String, Object> claims, KeyPair holder, long iat,
             long exp) {
+        return issue(vct, claims, holder, iat, exp, null);
+    }
+
+    private Issued issue(String vct, Map<String, Object> claims, KeyPair holder, long iat,
+            long exp, Map<String, Object> status) {
+        return issue(vct, claims, holder, iat, exp, status, null);
+    }
+
+    private Issued issue(String vct, Map<String, Object> claims, KeyPair holder, long iat,
+            long exp, Map<String, Object> status, Map<String, Object> plain) {
         Map<String, String> disclosures = new LinkedHashMap<>();
         List<Object> digests = new ArrayList<>();
         for (Map.Entry<String, Object> e : claims.entrySet()) {
@@ -108,6 +198,12 @@ public final class MockAttestor {
         payload.put("vct", vct);
         payload.put("iat", Long.valueOf(iat));
         payload.put("exp", Long.valueOf(exp));
+        if (status != null) {
+            payload.put("status", status);
+        }
+        if (plain != null) {
+            payload.putAll(plain);
+        }
         payload.put("_sd_alg", "sha-256");
         payload.put("_sd", digests);
         if (holder != null) {

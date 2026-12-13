@@ -445,7 +445,11 @@ identifier-shaped object that has to be designed rather than assumed. **Named in
 
 ### What the wallet path is not
 
-- **The test suite is NO LONGER WHOLLY SELF-REFERENTIAL — amended 2026-11-21.** Most tokens are still
+- **The test suite is NO LONGER WHOLLY SELF-REFERENTIAL — amended 2026-11-21, and CONDITIONAL since
+  2026-12-13**: the two third-party vectors are **fetched rather than carried** (question 81,
+  [`testdata/fetch.sh`](testdata/fetch.sh)), because they are presentations and §6 rule 1 forbids
+  writing one to a file. Unfetched, the suite prints **84 checks instead of 110** and names the two
+  groups that did not run. Most tokens are still
   issued by `MockAttestor` from a key made in the same process. **Two are not**:
   [`testdata/README.md`](testdata/README.md) records RFC 9901's own example, verified against the
   issuer key published in RFC 9901 Appendix A.5, and **a real EUDI PID from the Commission's
@@ -463,6 +467,19 @@ identifier-shaped object that has to be designed rather than assumed. **Named in
 - **The age attribute's home is UNCONFIRMED.** The current PID rulebook appears to have moved
   over-18 to a separate **proof-of-age attestation**; which instrument removed it was not
   established. `Request.AGE_CLAIM` is the one place a change would land.
+- **THE RETENTION CHECKS THAT EXIST CANNOT SEE A PRESENTATION — found by audit 2026-12-13, and one
+  of them REPORTS PASS.** `gate/Gates.java`'s check greps its output for `\b\d{6}-\d{5}\b`, which
+  is a *personas kods* shape: a presentation is 1–6 KB of base64url and defeats it by charset and by
+  length. Its `Files.list` is also **non-recursive**, so `out/`'s subdirectories are never read at
+  all. **A check that exists and passes is worse than no check**, because it is the one a reader
+  trusts. `CredentialTest.nothingRetainsBothHalves` has the same shape — it tests equality against
+  *known kods strings*. **Every assumption in this component about what an identity looks like is a
+  charset-and-length assumption**, and a wallet presentation breaks all of them. **What was done
+  about it**: `WalletTest.walletRetains()` now scans `WalletIdentity`'s object graph for the
+  presentation, the key-binding JWT and the nonce, and it was verified to FAIL against a field
+  deliberately made to retain one. **What was not**: `Gates.java`'s own check is untouched, because
+  changing it changes what the gates job reports in a rehearsal and that is a run rather than an
+  edit — [`../docs/STATUS.md`](../docs/STATUS.md) 2026-12-13 carries the debt.
 - **Nothing is wired into `Roll` or the gate**, deliberately — see the problem above.
 - **No ballot goes anywhere near it.** README decision 10 holds: there is no method here that takes
   one.

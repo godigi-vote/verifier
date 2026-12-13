@@ -98,10 +98,49 @@ An implementation MUST, in this order, and MUST fail closed on any of them:
 6. **Refuse any disclosed claim outside §2's list** — Article 5b(3). A presentation carrying more than
    we declared MUST be refused rather than ignored, because **the quietest way to breach that article
    is to be given something and not notice.**
+
+6a. **And the same for PLAIN claims — question 80, decided 2026-12-13.** Until that day this duty
+   said *disclosed* and the implementation enforced only that, so everything the issuer put in the
+   payload in the clear arrived unexamined. **A presentation carrying an attribute in the clear is
+   still carrying it.** An implementation MUST therefore screen the reconstructed payload and:
+
+   - **MUST keep the protocol claims** — `iss`, `vct`, `iat`, `exp`, `nbf`, `sub`, `jti`, `status`.
+     They are the envelope, every one is needed to verify, and **none of them is an attribute of the
+     person.**
+   - **MUST drop a container whose members were all withheld** rather than refuse it. A real PID
+     carries `address` and `place_of_birth` as objects whose only member is their own `_sd`, so
+     refusing them would refuse the Commission's own published PID. **An empty object is the format
+     working, not data arriving.** A container that arrives with anything in it is NOT this case.
+   - **MUST refuse anything else by name**, container or not.
+   - **MUST use `cnf` for key binding and MUST NOT return it to the caller.** This half is about
+     §6 rather than Article 5b(3): the holder's public key is required to check duty 7, and **a
+     wallet that reuses a device-bound key makes it a stable handle linking two presentations to
+     each other** — the linkability this design exists to prevent. Used, then dropped.
+
+   `SdJwt.screen()` is the implementation and `WalletTest.plainClaims()` the checks.
 7. **Check key binding**: a key-binding JWT MUST be present, typed `kb+jwt`, signed by the key in the
    token's `cnf.jwk`, carrying **our** nonce and **our** audience, and an `sd_hash` that covers the
    presentation as received up to and including its final `~`. This is what detects a disclosure added
    or removed after the holder signed.
+7a. **Check revocation, and distinguish three answers rather than two** — added 2026-12-13, because
+   every duty above is about the moment of issuance and none of them asks what the issuer has since
+   withdrawn. If the attestation carries a `status` claim, an implementation MUST resolve it against
+   the status list token it names, MUST verify that token's signature under the same trust anchor,
+   MUST check that the token's `sub` is the uri the attestation named — **without which a valid
+   status list for a different list clears this one** — MUST refuse it if expired, and MUST refuse
+   any state but VALID, SUSPENDED included. An index past the end of the list MUST be a failure and
+   **MUST NOT be read as the zero that means VALID**.
+
+   **An attestation that declares a status list the verifier cannot resolve MUST be refused**, which
+   includes the case where no status source is configured at all. **An attestation that declares
+   none MUST be accepted and MUST say so in `Attestation.assurance()`** — the Commission's own
+   development PID carries no `status` claim (`credential/testdata/eudi-dev-pid-sdjwtvc.txt`, read
+   2026-12-13), so requiring one would refuse the only real PID this project holds. The three
+   answers are *checked*, *none declared* and *refused*, and the middle one is recorded rather than
+   silent: **a verifier that cannot distinguish "not revoked" from "never asked" is reporting the
+   second as the first.** `wallet/Status.java` is the implementation; the IETF Token Status List
+   draft's own published vectors are in `WalletTest.status()`.
+
 8. **Decide the age question monotonically.** An assertion at a threshold **at or above** the required
    age satisfies it; over-21 implies over-18. The reverse MUST NOT be inferred.
 9. **Distinguish "cannot answer" from "no".** If no assertion at or above the threshold was disclosed,
@@ -124,6 +163,17 @@ signed document.** So:
    otherwise. `WalletIdentity.NONCE_TTL_SECONDS` is 300.
 4. No part of a presentation may be retained to key anything later. **If any of this stops being
    true, the unlinkability claim weakens quietly, which is how it would actually happen.**
+5. **The holder's public key MUST NOT be handed on** — added 2026-12-13 with duty 6a. It is the one
+   part of a presentation that is not an attribute and is still a linkable handle, and it is the
+   part a caller is most likely to keep without thinking, because it looks like plumbing.
+6. **Rule 1 reaches a third-party vector too — question 81, decided 2026-12-13, and the rule won.**
+   `credential/testdata/` held two presentations as committed files until that day, one of them a
+   real PID naming a person. They are **fetched and verified against a pinned SHA-256 now, not
+   carried**: `credential/testdata/fetch.sh`, the same shape the four ElectionGuard specification
+   PDFs have had since 2026-11-24. **The rule was not scoped to fit the tree; the tree was changed
+   to fit the rule.** The cost is that `WalletTest`'s only checks nobody here produced do not run
+   unfetched — so the suite **says so and prints a smaller check count** rather than passing
+   quietly.
 
 ## 7. The register's eligibility attestation, and the enforcement it loses
 

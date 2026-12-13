@@ -2,6 +2,7 @@ package lks.evote.credential;
 
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import lks.evote.credential.wallet.Anchor;
@@ -11,6 +12,7 @@ import lks.evote.credential.wallet.Jws;
 import lks.evote.credential.wallet.MockAttestor;
 import lks.evote.credential.wallet.Request;
 import lks.evote.credential.wallet.SdJwt;
+import lks.evote.credential.wallet.Status;
 
 /**
  * The wallet path, checked.
@@ -44,6 +46,7 @@ public final class WalletTest {
 
     private static int checks;
     private static int failures;
+    private static int unrun;
     private static final long NOW = 1_800_000_000L;
     private static final String AUD = "https://evote.example/relying-party";
 
@@ -57,7 +60,20 @@ public final class WalletTest {
         declared();
         vector();
         realPid();
-        System.out.println(checks + " checks, " + failures + " failures");
+        status();
+        walletRetains();
+        plainClaims();
+        System.out.println(checks + " checks, " + failures + " failures"
+                + (unrun > 0 ? ", " + unrun + " GROUPS NOT RUN -- ./testdata/fetch.sh" : ""));
+        if (unrun > 0) {
+            // The check count itself is the signal. This project compares check
+            // counts between runs as a matter of course -- "the same check count
+            // as 2026-12-01, so the day's work had cost nothing" -- so a smaller
+            // number is read here, where a line of prose would not be.
+            System.out.println("    NOT RUN means the only checks in this suite that nobody in"
+                    + " this repository produced. Everything that passed above passed against"
+                    + " bytes we made ourselves.");
+        }
         if (failures > 0) {
             System.exit(failures);
         }
@@ -274,8 +290,8 @@ public final class WalletTest {
             presentation = java.nio.file.Files
                     .readString(java.nio.file.Path.of("testdata/rfc9901-sd-jwt-kb.txt")).trim();
         } catch (java.io.IOException e) {
-            fail("the published vector is missing", e.getMessage()
-                    + " (run from the component directory, as build.sh does)");
+            missing("RFC 9901's own example", "the SD-JWT format's published token, "
+                    + "verified against the issuer key in RFC 9901 Appendix A.5");
             return;
         }
         is("the vector is the published 1186-character token", 1186, presentation.length());
@@ -360,7 +376,9 @@ public final class WalletTest {
             presentation = java.nio.file.Files
                     .readString(java.nio.file.Path.of("testdata/eudi-dev-pid-sdjwtvc.txt")).trim();
         } catch (java.io.IOException e) {
-            fail("the PID vector is missing", e.getMessage());
+            missing("the Commission's development PID", "the only real EU Digital Identity "
+                    + "credential this project has ever read; it is what found sha3-256, the x5c "
+                    + "issuer key and the nested age disclosure");
             return;
         }
         java.security.PublicKey issuer;
@@ -431,6 +449,303 @@ public final class WalletTest {
 
     private interface Risky {
         void run() throws Exception;
+    }
+
+    /**
+     * Revocation -- IDENTITY-REQUEST-SPEC.md duty 7a.
+     *
+     * THE FIRST TWO BLOCKS ARE NOT SELF-REFERENTIAL. The two `lst` strings are
+     * the published examples from the IETF Token Status List draft, the
+     * document the `status` claim is defined by, and nobody in this repository
+     * produced them: if our base64url, our zlib or our bit packing were wrong,
+     * the entries would not come out in the order that document states. The
+     * mock's own packer is written separately from Status.read (MockAttestor),
+     * so these vectors are what settle which of the two is right.
+     */
+    private static void status() {
+        // draft-ietf-oauth-status-list, "Status List in JWT Format": a 1-bit
+        // list of 16 entries, and a 2-bit list of 12.
+        String oneBit = "eNrbuRgAAhcBXQ";
+        String twoBit = "eNo76fITAAPfAgc";
+        int[] expectedOne = {1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1};
+        int[] expectedTwo = {1, 2, 0, 3, 0, 1, 0, 1, 1, 2, 3, 3};
+        try {
+            byte[] one = Status.inflate(Jws.unb64(oneBit));
+            is("the draft's 1-bit list inflates to two bytes", 2, one.length);
+            boolean same = true;
+            for (int i = 0; i < expectedOne.length; i++) {
+                same &= Status.read(one, 1, i) == expectedOne[i];
+            }
+            is("every 1-bit entry reads as the draft states", true, same);
+
+            byte[] two = Status.inflate(Jws.unb64(twoBit));
+            boolean same2 = true;
+            for (int i = 0; i < expectedTwo.length; i++) {
+                same2 &= Status.read(two, 2, i) == expectedTwo[i];
+            }
+            is("every 2-bit entry reads as the draft states", true, same2);
+            is("a 2-bit list holds SUSPENDED at index 1", Status.SUSPENDED,
+                    Status.read(two, 2, 1));
+        } catch (Jws.Invalid e) {
+            fail("the draft's own vectors", e.getMessage());
+        }
+
+        // Reading off the end must not answer VALID, which is what zero means.
+        invalid("an index past the end of a list is refused, not read as valid",
+                () -> Status.read(new byte[] {0x00, 0x00}, 1, 16));
+        invalid("a list that is not zlib data is refused",
+                () -> Status.inflate(new byte[] {1, 2, 3, 4}));
+
+        // The reference itself.
+        try {
+            is("an attestation with no status claim declares none", null,
+                    Status.referenceIn(Map.of("vct", "x")));
+            Status.Reference r = Status.referenceIn(Map.of("status",
+                    Map.of("status_list", Map.of("idx", Integer.valueOf(7), "uri", "https://l"))));
+            is("the index is read", 7, r.index());
+            is("the uri is read", "https://l", r.uri());
+        } catch (Jws.Invalid e) {
+            fail("reading a status reference", e.getMessage());
+        }
+        invalid("a malformed status claim is refused rather than read as absent",
+                () -> Status.referenceIn(Map.of("status", Map.of("status_list", "not an object"))));
+
+        // End to end, through the identity layer.
+        String uri = "https://demo.invalid/statuslist/1";
+        MockAttestor issuer = new MockAttestor();
+        Anchor anchor = issuer.anchor("demo-pid");
+        int[] states = new int[8];
+        states[3] = Status.INVALID;
+        states[4] = Status.SUSPENDED;
+        String list = issuer.statusList(uri, 2, states, NOW - 60, NOW + 3600);
+
+        is("a VALID entry passes", "checked, VALID", throughStatus(issuer, anchor, uri, 0,
+                u -> list));
+        is("a REVOKED entry is refused", null, throughStatus(issuer, anchor, uri, 3, u -> list));
+        is("a SUSPENDED entry is refused, not softened", null,
+                throughStatus(issuer, anchor, uri, 4, u -> list));
+        is("a status list for another uri cannot clear this one", null,
+                throughStatus(issuer, anchor, uri, 0,
+                        u -> issuer.statusList("https://demo.invalid/statuslist/2", 2, states,
+                                NOW - 60, NOW + 3600)));
+        is("an expired status list cannot answer", null,
+                throughStatus(issuer, anchor, uri, 0,
+                        u -> issuer.statusList(uri, 2, states, NOW - 7200, NOW - 3600)));
+        is("a token typed as something else is not a status list", null,
+                throughStatus(issuer, anchor, uri, 0,
+                        u -> issuer.mistypedStatusList(uri, NOW - 60, NOW + 3600)));
+        is("a status list that cannot be had is a refusal, not a pass", null,
+                throughStatus(issuer, anchor, uri, 0, u -> null));
+
+        // THE CASE THAT MATTERS MOST: declaring a status list and having
+        // nowhere to read one must refuse, because the alternative is assuming
+        // an attestation is still valid because we did not look.
+        is("declaring a status list with no source configured is refused", null,
+                throughStatus(issuer, anchor, uri, 0, null));
+    }
+
+    /**
+     * Run one presentation that declares a status list, and say what the
+     * assurance recorded -- or null if it was refused.
+     */
+    private static String throughStatus(MockAttestor issuer, Anchor anchor, String uri, int index,
+            Status.Lists lists) {
+        KeyPair holder = MockAttestor.p256();
+        String[] held = new String[1];
+        WalletIdentity id = new WalletIdentity(anchor, AUD, 18, s -> held[0], () -> NOW, lists);
+        Map<String, Object> request = id.requestFor("status-session");
+        MockAttestor.Issued pid = issuer.pid(holder, Map.of("18", Boolean.TRUE), List.of("LV"),
+                NOW - 10, NOW + 3600, uri, index);
+        held[0] = MockAttestor.keyBinding(pid.present(Request.AGE_CLAIM), holder,
+                String.valueOf(request.get("nonce")), AUD, NOW);
+        try {
+            String assurance = id.authenticate("status-session").assurance();
+            int at = assurance.indexOf("revocation=");
+            return at < 0 ? "no revocation field" : assurance.substring(at + "revocation=".length());
+        } catch (Identity.Unavailable e) {
+            return null;
+        }
+    }
+
+    /**
+     * What `WalletIdentity` still holds once it has answered -- the check the
+     * retention audit of 2026-12-13 found had no equivalent anywhere.
+     *
+     * `CredentialTest.nothingRetainsBothHalves` scans the issuer for KNOWN
+     * personas kods STRINGS, which is a check shaped around an identifier. A
+     * wallet presentation is not an identifier: it is 1-6 KB of base64url, and
+     * every assumption in this repository about what an identity looks like is
+     * a charset-and-length assumption that it defeats. So nothing that existed
+     * could have caught a presentation being kept.
+     *
+     * IDENTITY-REQUEST-SPEC.md section 6 is the rule being checked: a
+     * presentation MUST NOT outlive the call that verifies it, the nonce MUST
+     * be deleted when used, and no part of it may be retained to key anything
+     * later. This asserts all three against the object graph rather than
+     * against the prose.
+     *
+     * It says "no part of the presentation appears in any reachable field",
+     * which is what a reflective check can honestly say -- the same caveat
+     * CredentialTest carries.
+     */
+    private static void walletRetains() {
+        MockAttestor issuer = new MockAttestor();
+        Anchor anchor = issuer.anchor("demo-pid");
+        KeyPair holder = MockAttestor.p256();
+        String[] held = new String[1];
+        WalletIdentity id = new WalletIdentity(anchor, AUD, 18, s -> held[0], () -> NOW);
+
+        Map<String, Object> request = id.requestFor("retention-session");
+        String nonce = String.valueOf(request.get("nonce"));
+        MockAttestor.Issued pid = issuer.pid(holder, Map.of("18", Boolean.TRUE), List.of("LV"),
+                NOW - 10, NOW + 3600);
+        String presentation = MockAttestor.keyBinding(pid.present(Request.AGE_CLAIM), holder,
+                nonce, AUD, NOW);
+        held[0] = presentation;
+
+        String assurance;
+        try {
+            assurance = id.authenticate("retention-session").assurance();
+        } catch (Identity.Unavailable e) {
+            fail("the retention case must authenticate first", e.getMessage());
+            return;
+        }
+        // The transport still holds it; that is the caller's business and not
+        // this object's. Clear it so the scan measures WalletIdentity alone.
+        held[0] = null;
+
+        List<String> reachable = new ArrayList<>();
+        collect(id, reachable, new java.util.IdentityHashMap<Object, Object>(), 0);
+
+        String issued = presentation.substring(0, 40);
+        String binding = presentation.substring(presentation.lastIndexOf('~') + 1,
+                presentation.lastIndexOf('~') + 41);
+        boolean holdsToken = false;
+        boolean holdsNonce = false;
+        for (String reached : reachable) {
+            holdsToken |= reached.contains(issued) || reached.contains(binding);
+            holdsNonce |= reached.contains(nonce);
+        }
+        is("the presentation does not outlive the call that verified it (" + reachable.size()
+                + " strings reached)", false, holdsToken);
+        is("the nonce is gone, which is the replay check and the retention rule at once",
+                false, holdsNonce);
+        is("and the assurance string carries no part of the presentation", false,
+                assurance.contains(issued) || assurance.contains(binding));
+        is("the assurance says what it DID establish instead", true,
+                assurance.contains("key-bound=true") && assurance.contains("revocation="));
+    }
+
+    /** Every String reachable from an object, for the retention scan. */
+    private static void collect(Object node, List<String> into,
+            java.util.IdentityHashMap<Object, Object> seen, int depth) {
+        if (node == null || depth > 12 || seen.put(node, node) != null) {
+            return;
+        }
+        if (node instanceof String) {
+            into.add((String) node);
+            return;
+        }
+        if (node instanceof Map) {
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) node).entrySet()) {
+                collect(e.getKey(), into, seen, depth + 1);
+                collect(e.getValue(), into, seen, depth + 1);
+            }
+            return;
+        }
+        if (node instanceof Iterable) {
+            for (Object o : (Iterable<?>) node) {
+                collect(o, into, seen, depth + 1);
+            }
+            return;
+        }
+        if (node instanceof Object[]) {
+            for (Object o : (Object[]) node) {
+                collect(o, into, seen, depth + 1);
+            }
+            return;
+        }
+        Class<?> type = node.getClass();
+        if (type.isArray() || type.getName().startsWith("java.")) {
+            return;
+        }
+        for (java.lang.reflect.Field f : type.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                continue;
+            }
+            try {
+                f.setAccessible(true);
+                collect(f.get(node), into, seen, depth + 1);
+            } catch (ReflectiveOperationException | RuntimeException skipped) {
+                // A field the JDK refuses to open is skipped, as CredentialTest does.
+            }
+        }
+    }
+
+    /**
+     * Question 80: what a verifier does with a claim it did not declare and the
+     * holder did not disclose.
+     *
+     * The three cases are read off the two real vectors rather than invented. A
+     * published PID's plain payload is `iss`, `vct`, `iat`, `exp`, `cnf`, and
+     * `address`, `age_equal_or_over` and `place_of_birth` as objects whose only
+     * member is their own `_sd`. So the envelope is kept, the empty containers
+     * are dropped, the holder key is dropped, and anything else is refused.
+     */
+    private static void plainClaims() {
+        MockAttestor issuer = new MockAttestor();
+        KeyPair holder = MockAttestor.p256();
+        SdJwt.Policy policy = new SdJwt.Policy(Request.PID_VCT, AUD, "n", Request.DECLARED,
+                false, NOW);
+
+        // An attribute the issuer put in the clear is still an attribute.
+        MockAttestor.Issued leaky = issuer.pidWithPlain(holder, Map.of("18", Boolean.TRUE),
+                Map.of("family_name", "Neal"), NOW - 10, NOW + 3600);
+        invalid("a plain claim outside the declared list is refused, not ignored",
+                () -> SdJwt.verify(leaky.present(Request.AGE_CLAIM), issuer.anchor("a").key(),
+                        policy));
+
+        // A container with something actually in it is not the empty case.
+        MockAttestor.Issued full = issuer.pidWithPlain(holder, Map.of("18", Boolean.TRUE),
+                Map.of("address", Map.of("country", "LV")), NOW - 10, NOW + 3600);
+        invalid("a container that arrives non-empty is refused like any other claim",
+                () -> SdJwt.verify(full.present(Request.AGE_CLAIM), issuer.anchor("a").key(),
+                        policy));
+
+        // The envelope survives; the holder key does not.
+        MockAttestor.Issued ordinary = issuer.pidWithPlain(holder, Map.of("18", Boolean.TRUE),
+                Map.of("address", Map.of()), NOW - 10, NOW + 3600);
+        try {
+            SdJwt.Verified v = SdJwt.verify(ordinary.present(Request.AGE_CLAIM),
+                    issuer.anchor("a").key(), policy);
+            is("the issuer survives screening", true, v.claims().containsKey("iss"));
+            is("the type survives screening", true, v.claims().containsKey("vct"));
+            is("the declared claim survives screening", true,
+                    v.claims().containsKey(Request.AGE_CLAIM));
+            is("an empty container is dropped rather than carried", false,
+                    v.claims().containsKey("address"));
+            is("THE HOLDER KEY IS NOT HANDED TO THE CALLER", false,
+                    v.claims().containsKey("cnf"));
+        } catch (Jws.Invalid e) {
+            fail("an ordinary PID must still verify", e.getMessage());
+        }
+    }
+
+    /**
+     * A third-party vector is not on disk, so its checks did not run.
+     *
+     * NOT a failure, and NOT silence -- question 81, 2026-12-13. The bytes are
+     * fetched rather than committed because they are a presentation and
+     * IDENTITY-REQUEST-SPEC.md section 6 rule 1 forbids writing one to a file.
+     * A red suite by default would be silenced within a week; a suite that
+     * passes without saying what it did not check is the failure this project
+     * met twice on 2026-12-12. So it says so, loudly, and the headline check
+     * count drops -- which is the part somebody actually notices.
+     */
+    private static void missing(String what, String whatItIsWorth) {
+        unrun++;
+        System.out.println("NOT RUN: " + what + " -- " + whatItIsWorth + "."
+                + " Run ./testdata/fetch.sh from the component directory.");
     }
 
     private static void is(String what, Object expected, Object got) {

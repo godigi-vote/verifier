@@ -166,7 +166,7 @@
 </section>
 
 <section id="duties">
-  <h2>The eleven checks a verifier owes</h2>
+  <h2>The thirteen checks a verifier owes</h2>
   <p>Numbered so that an auditor &mdash; or you, against your own implementation &mdash; can tick
   them. <strong>In this order, failing closed on any of them.</strong></p>
   <ol>
@@ -190,11 +190,36 @@
     and then refuses the claim under the next check.</li>
     <li><strong>Refuse any disclosed claim outside the declared list.</strong> Art. 5b(3). More than
     you declared must be <em>refused</em> rather than ignored.</li>
+    <li><strong>And the same for claims carried in the clear</strong> &mdash; added 2026&#8209;12&#8209;13,
+    because ours did not. The rule above guards <em>disclosures</em>; everything the issuer put in the
+    payload plainly was arriving unexamined. <strong>A presentation carrying an attribute in the clear
+    is still carrying it.</strong> Keep the envelope &mdash; <code>iss</code>, <code>vct</code>,
+    <code>iat</code>, <code>exp</code>, <code>nbf</code>, <code>sub</code>, <code>jti</code>,
+    <code>status</code>, none of which is an attribute of a person. <strong>Drop a container whose
+    members were all withheld</strong> rather than refuse it: a real PID carries <code>address</code>
+    and <code>place_of_birth</code> as objects holding only their own <code>_sd</code>, so refusing
+    them refuses the Commission&rsquo;s own published PID. Refuse anything else by name. <strong>And
+    use <code>cnf</code> for key binding and then drop it</strong> &mdash; a wallet that reuses a
+    device&#8209;bound key makes the holder key a stable handle linking two presentations to each
+    other, and it is the part a caller keeps without thinking, because it looks like plumbing.</li>
     <li><strong>Check key binding</strong>: a key-binding JWT present, typed <code>kb+jwt</code>,
     signed by the key in the token&rsquo;s <code>cnf.jwk</code>, carrying <strong>your</strong> nonce
     and <strong>your</strong> audience, with an <code>sd_hash</code> covering the presentation as
     received up to and including its final <code>~</code>. <strong>This is what detects a disclosure
     added or removed after the holder signed.</strong></li>
+    <li><strong>Check revocation, and distinguish three answers rather than two</strong> &mdash;
+    added 2026&#8209;12&#8209;13, because every check above asks what was true when the issuer signed
+    and none asked what it has since withdrawn. If the attestation names a status list: verify that
+    token under the same trust anchor, check its <code>sub</code> is the uri the attestation named
+    &mdash; <strong>without which a valid status list for a different list clears this one</strong>
+    &mdash; refuse it if expired, and refuse any state but valid, <em>suspended included</em>. An
+    index past the end of the list is a failure and <strong>must not be read as the zero that means
+    valid.</strong> <strong>An attestation that names a list you cannot resolve must be refused</strong>,
+    including when you have configured nowhere to read one. <strong>And one that names none must be
+    accepted and said so in the result</strong>: the Commission&rsquo;s development PID carries no
+    <code>status</code> claim at all, so requiring one refuses the only real PID there is. <em>A
+    verifier that cannot tell &ldquo;not revoked&rdquo; from &ldquo;never asked&rdquo; reports the
+    second as the first.</em></li>
     <li><strong>Decide the age question monotonically.</strong> An assertion at or above the required
     threshold satisfies it &mdash; over&#8209;21 implies over&#8209;18. <strong>The reverse must not be
     inferred.</strong></li>
@@ -253,6 +278,9 @@
     <li>A presentation <strong>must not outlive the call that verifies it.</strong></li>
     <li>The nonce <strong>must be deleted when used</strong>, and must expire otherwise.</li>
     <li><strong>No part of a presentation may be retained to key anything later.</strong></li>
+    <li><strong>The holder&rsquo;s public key must not be handed on.</strong> It is the one part of a
+    presentation that is not an attribute and is still a linkable handle &mdash; and the part a caller
+    is most likely to keep without thinking, because it looks like plumbing.</li>
   </ul>
   <p>In a system whose unlinkability is the whole claim, this is not hygiene. The link between a
   credential and a ballot is protected by cryptography; <strong>the link between a voter and their
@@ -338,12 +366,20 @@
   no dependencies &mdash; and the wallet suite is a separate entry point from the blind-signature
   suite, so either can be run without the other.</p>
   <pre><code>git clone https://github.com/godigi-vote/verifier
-cd verifier/credential &amp;&amp; ./build.sh     # 98 checks, then 81 checks, 0 failures</code></pre>
+cd verifier/credential
+./testdata/fetch.sh                      # the two third-party vectors
+./build.sh                               # 98 checks, then 110 checks, 0 failures</code></pre>
+  <p><strong>The fetch step is not optional decoration.</strong> The two credentials the suite
+  verifies that we did not produce are <em>presentations</em>, and the retention rule below says a
+  presentation is not written to a file &mdash; so they are fetched and checked against a pinned
+  SHA&#8209;256 rather than carried in the tree. <strong>Skip it and the suite prints 110&nbsp;&rarr;&nbsp;84
+  and names the two groups that did not run</strong>, because a check that quietly does not run is
+  worse than one that fails.</p>
   <p>What is in it: compact JWS restricted to ES256 in code; the SD&#8209;JWT&nbsp;VC presentation
   path with disclosure matching, structural reconstruction and key binding; the declared list with the
   refusal that enforces it; the anchor type that carries whether believing an issuer is evidence; a
   mock public-body attestation issuer; and the two external credentials the suite verifies. <strong>The
-  normative half &mdash; the declared list, the eleven duties, the retention rules and what the
+  normative half &mdash; the declared list, the thirteen duties, the retention rules and what the
   eligibility attestation does not enforce &mdash; is <code>docs/IDENTITY-REQUEST-SPEC.md</code> in the
   same repository.</strong></p>
   <p><strong>It is written so that a third party can implement or audit the identity step from the
